@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>待办 · 夫妻各自清单</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            card: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#F1F1EE',
+            sage: '#3D6B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 14px -2px rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-canvas flex flex-col relative pb-24">
+
+    <!-- Frosted Minimal WeChat Top Bar (Empty Top-Left) -->
+    <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md px-5 pt-3 pb-2 flex items-center justify-end">
+      <div class="inline-flex items-center rounded-full bg-card shadow-soft border border-line px-3 py-1.5 gap-2.5" aria-label="小程序胶囊">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="2.25"/><circle cx="19" cy="12" r="1.75"/>
+        </svg>
+        <span class="w-px h-3.5 bg-line"></span>
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Owner Filter Strip -->
+    <section class="px-5 pt-1 pb-4 flex items-center gap-2">
+      <button type="button" data-owner-filter="all" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium">全部</button>
+      <button type="button" data-owner-filter="wife" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium hover:text-ink">莹莹</button>
+      <button type="button" data-owner-filter="husband" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium hover:text-ink">渊渊</button>
+      <button type="button" data-owner-filter="both" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium hover:text-ink inline-flex items-center gap-1">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        一起
+      </button>
+    </section>
+
+    <!-- Continuous Date-Grouped To-Do Stream (Everything Visible at a Glance) -->
+    <main id="todoMain" class="flex-1 px-5 flex flex-col gap-5">
+      <!-- Today -->
+      <section class="flex flex-col gap-2">
+        <div class="px-1 flex items-center gap-2 text-xs">
+          <span class="font-semibold text-ink">今天</span>
+          <span class="font-mono text-muted tabular-nums">12/06</span>
+        </div>
+        <div id="todayList" class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+          <label data-owner="both" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">晚饭后一起散步</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">20:30</span>
+              <span class="px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">一起</span>
+            </span>
+          </label>
+
+          <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">下班拿快递</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">18:00</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span>
+            </span>
+          </label>
+
+          <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">买牛腩和番茄</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">17:30</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span>
+            </span>
+          </label>
+
+          <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" checked class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-muted line-through truncate">预约煮糙米饭</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">09:00</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Tomorrow -->
+      <section class="flex flex-col gap-2">
+        <div class="px-1 flex items-center gap-2 text-xs">
+          <span class="font-semibold text-ink">明天</span>
+          <span class="font-mono text-muted tabular-nums">12/07</span>
+        </div>
+        <div class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+          <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">早起做燕麦酸奶杯</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">08:00</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span>
+            </span>
+          </label>
+
+          <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">取干洗大衣</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">14:00</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- This Week -->
+      <section class="flex flex-col gap-2">
+        <div class="px-1 flex items-center gap-2 text-xs">
+          <span class="font-semibold text-ink">本周</span>
+        </div>
+        <div id="weekList" class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+          <label data-owner="both" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">周末一起采购食材</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">10:00</span>
+              <span class="px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">一起</span>
+            </span>
+          </label>
+
+          <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">给阳台绿植换水</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">11:00</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Later / Long-Term Entry Card (Opens Clean Bottom Drawer) -->
+      <section id="laterSection" class="flex flex-col gap-2">
+        <button id="openLaterSheetBtn" type="button" class="w-full bg-card rounded-2xl px-4 py-3.5 shadow-soft border border-line flex items-center justify-between gap-3 text-left hover:border-ink/25 transition-colors">
+          <span class="text-sm font-medium text-ink">远期计划</span>
+          <span id="laterSummaryLabel" class="px-2.5 py-0.5 rounded-full bg-subtle text-xs text-ink/75 truncate">预约年度体检 等 3 项</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Thumb-Reachable Bottom-Right FAB -->
+    <button id="openTodoAddBtn" type="button" class="fixed bottom-20 right-5 z-20 w-12 h-12 rounded-full bg-ink text-card shadow-lg inline-flex items-center justify-center hover:opacity-90 transition-opacity" aria-label="新增待办">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"/><path d="M12 5v14"/>
+      </svg>
+    </button>
+
+    <!-- Long-Term To-Dos Bottom Drawer -->
+    <div id="laterSheet" class="hidden fixed inset-0 z-50 bg-ink/30 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-md bg-canvas rounded-t-3xl p-5 flex flex-col gap-3 border-t border-line">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-semibold text-ink">远期计划</span>
+          <button type="button" id="closeLaterSheet" class="text-xs text-muted hover:text-ink">关闭</button>
+        </div>
+        <div id="laterList" class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+          <label data-owner="both" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">预约年度体检</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">01/15</span>
+              <span class="px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">一起</span>
+            </span>
+          </label>
+
+          <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">换季整理衣柜</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="text-xs text-muted">长期</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span>
+            </span>
+          </label>
+
+          <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0">
+              <span class="text-sm text-ink truncate">续费家庭宽带</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-xs text-muted tabular-nums">02/01</span>
+              <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet Quick Add -->
+    <div id="todoModal" class="hidden fixed inset-0 z-50 bg-ink/30 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-md bg-card rounded-t-3xl p-5 flex flex-col gap-3 border-t border-line">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-ink">新待办</h3>
+          <button type="button" id="closeTodoModal" class="text-xs text-muted hover:text-ink">关闭</button>
+        </div>
+        <form id="quickAddForm" class="flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <input id="quickAddInput" type="text" required placeholder="写一条待办..." class="flex-1 min-w-0 rounded-xl bg-subtle border border-line px-3 py-2.5 text-sm text-ink">
+            <input id="quickAddTime" type="time" value="19:00" class="w-24 shrink-0 rounded-xl bg-subtle border border-line px-2 py-2.5 text-xs font-mono text-ink tabular-nums" aria-label="时间">
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-horizon="today" class="px-3 py-1 rounded-full bg-ink text-card text-xs font-medium">今天</button>
+            <button type="button" data-horizon="week" class="px-3 py-1 rounded-full bg-subtle text-ink/75 text-xs font-medium">本周</button>
+            <button type="button" data-horizon="later" class="px-3 py-1 rounded-full bg-subtle text-ink/75 text-xs font-medium">以后</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-new-owner="wife" class="px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium">莹</button>
+              <button type="button" data-new-owner="husband" class="px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium">渊</button>
+              <button type="button" data-new-owner="both" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium">一起</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs text-muted cursor-pointer select-none">
+              <input id="notifyBothCheck" type="checkbox" checked class="w-3.5 h-3.5 rounded border-line text-ink focus:ring-0">
+              <span>提醒双方</span>
+            </label>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-ink text-card text-xs font-medium">添加并通知</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Frosted 3-Tab Bottom Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-card/90 backdrop-blur-md border-t border-line px-6 py-2.5 grid grid-cols-3" aria-label="主导航">
+      <a href="../concept-timeline/ConceptTimeline.html" class="flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span class="text-[11px]">饮食</span>
+      </a>
+      <a href="../order-menu/OrderMenu.html" class="flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+        </svg>
+        <span class="text-[11px]">点菜</span>
+      </a>
+      <a href="../couple-todos/CoupleTodos.html" class="flex flex-col items-center gap-1 text-ink">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span class="text-[11px] font-semibold">待办</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const todayList = document.getElementById('todayList');
+      const weekList = document.getElementById('weekList');
+      const laterList = document.getElementById('laterList');
+      const laterSheet = document.getElementById('laterSheet');
+      const laterSection = document.getElementById('laterSection');
+      const laterSummaryLabel = document.getElementById('laterSummaryLabel');
+      let currentFilter = 'all';
+
+      function refreshLaterSummary() {
+        const rows = Array.from(laterList.querySelectorAll('label[data-owner]'));
+        const visible = rows.filter(function (r) {
+          return currentFilter === 'all' || r.getAttribute('data-owner') === currentFilter;
+        });
+        laterSection.classList.toggle('hidden', visible.length === 0);
+        if (visible.length > 0) {
+          const firstTitle = visible[0].querySelector('span.truncate').textContent.trim();
+          laterSummaryLabel.textContent = visible.length === 1
+            ? firstTitle
+            : firstTitle + ' 等 ' + visible.length + ' 项';
+        }
+      }
+
+      document.getElementById('openLaterSheetBtn').addEventListener('click', function () {
+        laterSheet.classList.remove('hidden');
+      });
+      document.getElementById('closeLaterSheet').addEventListener('click', function () {
+        laterSheet.classList.add('hidden');
+      });
+      laterSheet.addEventListener('click', function (e) {
+        if (e.target === laterSheet) laterSheet.classList.add('hidden');
+      });
+
+      function handleCheckboxChange(e) {
+        if (e.target.type === 'checkbox') {
+          const textEl = e.target.parentElement.querySelector('span.truncate');
+          textEl.classList.toggle('line-through', e.target.checked);
+          textEl.classList.toggle('text-muted', e.target.checked);
+          textEl.classList.toggle('text-ink', !e.target.checked);
+        }
+      }
+      document.getElementById('todoMain').addEventListener('change', handleCheckboxChange);
+      laterList.addEventListener('change', handleCheckboxChange);
+
+      document.querySelectorAll('[data-owner-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentFilter = btn.getAttribute('data-owner-filter');
+          document.querySelectorAll('[data-owner-filter]').forEach(function (b) {
+            const isBoth = b.getAttribute('data-owner-filter') === 'both';
+            const extra = isBoth ? ' inline-flex items-center gap-1' : '';
+            b.className = (b === btn
+              ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium'
+              : 'px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium hover:text-ink') + extra;
+          });
+          document.querySelectorAll('#todoMain section').forEach(function (sec) {
+            if (sec === laterSection) return;
+            let visibleCount = 0;
+            sec.querySelectorAll('label[data-owner]').forEach(function (row) {
+              const show = currentFilter === 'all' || row.getAttribute('data-owner') === currentFilter;
+              row.classList.toggle('hidden', !show);
+              if (show) visibleCount += 1;
+            });
+            sec.classList.toggle('hidden', visibleCount === 0);
+          });
+          laterList.querySelectorAll('label[data-owner]').forEach(function (row) {
+            const show = currentFilter === 'all' || row.getAttribute('data-owner') === currentFilter;
+            row.classList.toggle('hidden', !show);
+          });
+          refreshLaterSummary();
+        });
+      });
+
+      let newOwner = 'both';
+      document.querySelectorAll('[data-new-owner]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          newOwner = btn.getAttribute('data-new-owner');
+          document.querySelectorAll('[data-new-owner]').forEach(function (b) {
+            b.className = b === btn
+              ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium'
+              : 'px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium';
+          });
+        });
+      });
+
+      let newHorizon = 'today';
+      document.querySelectorAll('[data-horizon]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          newHorizon = btn.getAttribute('data-horizon');
+          document.querySelectorAll('[data-horizon]').forEach(function (b) {
+            b.className = b === btn
+              ? 'px-3 py-1 rounded-full bg-ink text-card text-xs font-medium'
+              : 'px-3 py-1 rounded-full bg-subtle text-ink/75 text-xs font-medium';
+          });
+        });
+      });
+
+      const modal = document.getElementById('todoModal');
+      document.getElementById('openTodoAddBtn').addEventListener('click', function () {
+        modal.classList.remove('hidden');
+        document.getElementById('quickAddInput').focus();
+      });
+      document.getElementById('closeTodoModal').addEventListener('click', function () {
+        modal.classList.add('hidden');
+      });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.add('hidden');
+      });
+      document.getElementById('quickAddForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = document.getElementById('quickAddInput').value.trim();
+        const timeVal = newHorizon === 'later' ? '长期' : (document.getElementById('quickAddTime').value || '19:00');
+        if (!val) return;
+        const badgeText = newOwner === 'wife' ? '莹' : (newOwner === 'husband' ? '渊' : '一起');
+        const badgeCls = newOwner === 'both'
+          ? 'px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center'
+          : 'w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center';
+        const row = document.createElement('label');
+        row.setAttribute('data-owner', newOwner);
+        row.className = 'py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none';
+        row.innerHTML = '<span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate"></span></span><span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted tabular-nums time-label"></span><span class="' + badgeCls + '">' + badgeText + '</span></span>';
+        row.querySelector('span.truncate').textContent = val;
+        row.querySelector('.time-label').textContent = timeVal;
+
+        if (newHorizon === 'week') {
+          weekList.prepend(row);
+        } else if (newHorizon === 'later') {
+          laterList.prepend(row);
+          refreshLaterSummary();
+        } else {
+          todayList.prepend(row);
+        }
+
+        document.getElementById('quickAddInput').value = '';
+        modal.classList.add('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1081 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实际交互原型 · 极简小食光</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            card: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#F1F1EE',
+            sage: '#3D6B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 14px -2px rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-canvas flex flex-col relative pb-24">
+
+    <!-- Top Header: Empty Top-Left on Root Views + WeChat Capsule -->
+    <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md px-5 pt-3 pb-2 flex items-center justify-between">
+      <div id="headerLeftSlot" class="flex items-center"></div>
+      <div class="inline-flex items-center rounded-full bg-card shadow-soft border border-line px-3 py-1.5 gap-2.5" aria-label="小程序胶囊">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75"></circle><circle cx="12" cy="12" r="2.25"></circle><circle cx="19" cy="12" r="1.75"></circle>
+        </svg>
+        <span class="w-px h-3.5 bg-line"></span>
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+        </svg>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: 饮食时间线 ==================== -->
+    <div id="view-timeline" class="flex-1 flex flex-col">
+      <section class="px-5 pt-1 pb-3">
+        <div id="weekStrip" class="bg-card rounded-2xl p-1.5 shadow-soft border border-line grid grid-cols-7 gap-1">
+          <button type="button" data-day-idx="0" class="py-2 rounded-xl flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+            <span class="text-[10px]">一</span>
+            <span class="font-mono text-xs font-medium tabular-nums">01</span>
+            <span class="w-1 h-1 rounded-full bg-line"></span>
+          </button>
+          <button type="button" data-day-idx="1" class="py-2 rounded-xl flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+            <span class="text-[10px]">二</span>
+            <span class="font-mono text-xs font-medium tabular-nums">02</span>
+            <span class="w-1 h-1 rounded-full bg-line"></span>
+          </button>
+          <button type="button" data-day-idx="2" class="py-2 rounded-xl flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+            <span class="text-[10px]">三</span>
+            <span class="font-mono text-xs font-medium tabular-nums">03</span>
+            <span class="w-1 h-1 rounded-full bg-line"></span>
+          </button>
+          <button type="button" data-day-idx="3" class="py-2 rounded-xl flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+            <span class="text-[10px]">四</span>
+            <span class="font-mono text-xs font-medium tabular-nums">04</span>
+            <span class="w-1 h-1 rounded-full bg-line"></span>
+          </button>
+          <button type="button" data-day-idx="4" class="py-2 rounded-xl flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+            <span class="text-[10px]">五</span>
+            <span class="font-mono text-xs font-medium tabular-nums">05</span>
+            <span class="w-1 h-1 rounded-full bg-line"></span>
+          </button>
+          <button type="button" data-day-idx="5" class="py-2 rounded-xl flex flex-col items-center gap-1 bg-ink text-card shadow-soft transition-colors">
+            <span class="text-[10px] text-card/70">六</span>
+            <span class="font-mono text-xs font-semibold tabular-nums">06</span>
+            <span class="w-1 h-1 rounded-full bg-sage"></span>
+          </button>
+          <button type="button" data-day-idx="6" class="py-2 rounded-xl flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+            <span class="text-[10px]">日</span>
+            <span class="font-mono text-xs font-medium tabular-nums">07</span>
+            <span class="w-1 h-1 rounded-full bg-transparent"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="px-5 pb-4">
+        <div class="bg-card rounded-2xl p-5 shadow-soft border border-line flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-baseline gap-2">
+              <span id="selectedDateLabel" class="font-mono text-xs font-semibold text-ink tabular-nums">12/06</span>
+              <span id="selectedWeekdayLabel" class="text-xs text-muted">周六</span>
+            </div>
+            <span class="inline-flex items-center gap-1 font-mono text-xs font-medium text-sage tabular-nums">
+              <svg class="w-3.5 h-3.5 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9Z"></path><path d="M12 22c-4.97 0-9-4.03-9-9 4.97 0 9 4.03 9 9Z"></path><path d="M12 22V2"></path></svg>
+              <span id="kcalRemaining">420 kcal</span>
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-1.5">
+            <span id="kcalConsumed" class="font-mono text-3xl font-semibold text-ink tracking-tight tabular-nums">1,380</span>
+            <span class="font-mono text-xs text-muted tabular-nums">/ 1,800 kcal</span>
+          </div>
+
+          <div class="w-full h-1.5 bg-subtle rounded-full overflow-hidden">
+            <div id="kcalProgress" class="h-full bg-ink rounded-full transition-all duration-300" style="width: 76.6%;"></div>
+          </div>
+
+          <div class="grid grid-cols-3 pt-2 border-t border-subtle text-xs">
+            <div class="flex items-center gap-1.5" title="蛋白质">
+              <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3.5 7-8.5C19 8 15.5 2 12 2S5 8 5 13.5C5 18.5 8 22 12 22Z"></path></svg>
+              <span id="macroP" class="font-mono font-medium text-ink tabular-nums">78g</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5" title="碳水化合物">
+              <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 16 8"></path><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"></path><path d="M8.47 7.53 10 6l1.53 1.53a3.5 3.5 0 0 1 0 4.94L10 14l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"></path><path d="M13.47 2.53 15 1l1.53 1.53a3.5 3.5 0 0 1 0 4.94L15 9l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"></path></svg>
+              <span id="macroC" class="font-mono font-medium text-ink tabular-nums">142g</span>
+            </div>
+            <div class="flex items-center justify-end gap-1.5" title="脂肪">
+              <svg class="w-3.5 h-3.5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              <span id="macroF" class="font-mono font-medium text-ink tabular-nums">38g</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="flex-1 px-5 pt-2">
+        <div id="mealTimeline" class="relative flex flex-col gap-3.5">
+          <div class="absolute left-[5px] top-6 bottom-6 w-px bg-line" aria-hidden="true"></div>
+
+          <div class="relative flex items-center gap-3.5">
+            <span class="w-[11px] h-[11px] rounded-full bg-ink ring-4 ring-canvas shrink-0 z-10"></span>
+            <div class="flex-1 bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBFWbSLAJzyf26sfMuMd0573uGcRNS15djKOfSlsspCaZ5vTjg8zOM7A_6rRlskSMKDTrFhfrAI2kwR_Lzs8C7taqo9hEU7qNpVhUPE91R7FBTsGgU0tdDfp_p8SWUzmv-uU_mXgFRYPP4fekdtnJa27cMzkzl_YpYBF2TFl5h9VlZbBKg-k-IZAq4EAeRG5PLRL3GlsG50mZsbT3c3A3uxxcUm9B2LgFpKkmYUs3A4DcyWulxHxqdZfO4" alt="鸡胸肉藜麦碗" class="w-14 h-14 rounded-xl object-cover shrink-0" data-stitch-original-src="95eb5ce420c099d7===../../images/meal_quinoa_bowl.jpg">
+              <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <p class="text-sm font-medium text-ink truncate">鸡胸肉藜麦碗</p>
+                  <span class="font-mono text-xs text-muted tabular-nums shrink-0">12:15</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">莹</span>
+                    <span class="text-xs text-muted">午餐</span>
+                  </div>
+                  <span class="font-mono text-xs font-medium text-ink tabular-nums">520 kcal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative flex items-center gap-3.5">
+            <span class="w-[11px] h-[11px] rounded-full bg-card border-2 border-line ring-4 ring-canvas shrink-0 z-10"></span>
+            <div class="flex-1 bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCTQkxikwP66WFKe5CWfi_I96SrBHvewZkN3ckOLPgDWSs5nyMlUQd3od8C2ErUFh_WQMGEjwun5s0PtbZqiUXuyrtTVzGZ7i1EtYa9AdlIzV4_3i7rqQpcl5dWUka3VFx5kI_jM5t-exRRilOO1Fj3FlnnwZHnP0KrfSNit0vZvOBJq70Olo-ZyIruXULf2LmXBSSJOLxaT2FCDo-X6iTWrFBLgmwFnIYnMKRvZMrNIYzjruLQEBUfFt1U" alt="黑咖牛油果" class="w-14 h-14 rounded-xl object-cover shrink-0" data-stitch-original-src="e716c0579440a401===../../images/meal_snack_coffee.jpg">
+              <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <p class="text-sm font-medium text-ink truncate">黑咖 · 牛油果</p>
+                  <span class="font-mono text-xs text-muted tabular-nums shrink-0">10:30</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">渊</span>
+                    <span class="text-xs text-muted">加餐</span>
+                  </div>
+                  <span class="font-mono text-xs font-medium text-ink tabular-nums">160 kcal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative flex items-center gap-3.5">
+            <span class="w-[11px] h-[11px] rounded-full bg-card border-2 border-line ring-4 ring-canvas shrink-0 z-10"></span>
+            <div class="flex-1 bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAcglcteNI0-b_xmoh-JuDyG9-AKyXOQ0NxhjO-jFZ9XhzT5H9z-Prb3f7VWnCFmT1CBcuRRSAn-ZLWigtMmfXO4AC49GCisjeAzvdys0ghq27mYuwSENN1vFUZ_OEOTpOlteDosW36MB2ihtI5kR89zwypqfgRbDV9KZK8BqgupoDPtUgzaCk7ibkfM-4c98DRyeUqyxsrufrN3HDPu-yXejNb4zs2KYRApiNsDTlj0YR0vAiZVbNvMccFFnn" alt="燕麦拿铁与蛋" class="w-14 h-14 rounded-xl object-cover shrink-0" data-stitch-original-src="ffd96c0874d873e0===../../images/meal_breakfast_latte.jpg">
+              <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <p class="text-sm font-medium text-ink truncate">燕麦拿铁 · 水煮蛋</p>
+                  <span class="font-mono text-xs text-muted tabular-nums shrink-0">08:30</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">莹</span>
+                    <span class="text-xs text-muted">早餐</span>
+                  </div>
+                  <span class="font-mono text-xs font-medium text-ink tabular-nums">320 kcal</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="timelineEmpty" class="hidden bg-card rounded-2xl px-6 py-10 shadow-soft border border-line flex flex-col items-center text-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-subtle text-ink flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-ink">这一天还没记一餐</p>
+            <p class="text-xs text-muted mt-1">点右下角拍照就能记下热量</p>
+          </div>
+        </div>
+      </main>
+
+      <button id="fabMealBtn" type="button" class="fixed bottom-20 right-5 z-20 w-12 h-12 rounded-full bg-ink text-card shadow-lg inline-flex items-center justify-center hover:opacity-90 transition-opacity" aria-label="拍照记一餐">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+      </button>
+    </div>
+
+    <!-- ==================== VIEW 2: 拍照识别结果 ==================== -->
+    <div id="view-recognition" class="hidden flex-1 px-5 pt-2 flex flex-col gap-4">
+      <section class="bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-col gap-3.5">
+        <img id="recImg" src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="番茄牛腩配糙米" class="w-full h-48 rounded-xl object-cover" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+        <div class="px-1 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-base font-semibold text-ink truncate">番茄牛腩配糙米</h2>
+            <p class="text-xs text-muted mt-0.5 font-mono tabular-nums">18:45 · 晚餐</p>
+          </div>
+          <span class="inline-flex items-baseline gap-1 shrink-0">
+            <span id="recKcal" class="font-mono text-2xl font-semibold text-ink tabular-nums">410</span>
+            <span class="font-mono text-xs text-muted">kcal</span>
+          </span>
+        </div>
+        <div class="grid grid-cols-3 pt-2.5 border-t border-subtle text-xs px-1">
+          <div class="flex items-center gap-1.5"><span class="text-muted">蛋白</span><span id="recP" class="font-mono font-medium text-ink tabular-nums">28g</span></div>
+          <div class="flex items-center justify-center gap-1.5"><span class="text-muted">碳水</span><span id="recC" class="font-mono font-medium text-ink tabular-nums">42g</span></div>
+          <div class="flex items-center justify-end gap-1.5"><span class="text-muted">脂肪</span><span id="recF" class="font-mono font-medium text-ink tabular-nums">14g</span></div>
+        </div>
+      </section>
+
+      <section class="bg-card rounded-2xl p-4 shadow-soft border border-line flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs font-medium text-muted">份量</span>
+          <div class="inline-flex items-center gap-1 bg-subtle p-0.5 rounded-full">
+            <button type="button" data-portion="0.5" class="px-3 py-1 rounded-full text-xs font-mono text-muted">0.5 份</button>
+            <button type="button" data-portion="1" class="px-3 py-1 rounded-full text-xs font-mono bg-card text-ink shadow-soft font-medium">1 份</button>
+            <button type="button" data-portion="1.5" class="px-3 py-1 rounded-full text-xs font-mono text-muted">1.5 份</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-subtle">
+          <span class="text-xs font-medium text-muted">记录人</span>
+          <div class="inline-flex items-center gap-1.5">
+            <button type="button" data-rec-owner="莹" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium">莹莹</button>
+            <button type="button" data-rec-owner="渊" class="px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium">渊渊</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="commitMealBtn" type="button" class="w-full py-3.5 rounded-full bg-ink text-card text-sm font-medium shadow-soft hover:opacity-90">记入时间线</button>
+        <button id="cancelRecBtn" type="button" class="w-full py-3 rounded-full bg-card border border-line text-xs font-medium text-muted">重拍一张</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: 点菜 ==================== -->
+    <div id="view-menu" class="hidden flex-1 flex flex-col pb-14">
+      <section class="px-5 pt-1 pb-3 flex items-center gap-2 overflow-x-auto">
+        <button type="button" data-cat="all" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium shrink-0">全部</button>
+        <button type="button" data-cat="meat" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0">荤菜</button>
+        <button type="button" data-cat="veg" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0">素菜</button>
+        <button type="button" data-cat="light" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0">低脂</button>
+      </section>
+
+      <main id="dishList" class="flex-1 px-5 flex flex-col gap-3">
+        <div data-cat="meat" data-dish-id="beef" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-row items-center justify-between gap-3.5">
+          <div role="button" tabindex="0" data-open-recipe="beef" class="flex-1 flex items-center gap-3.5 min-w-0 text-left group cursor-pointer">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="番茄牛腩煲" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+            <div class="flex-1 min-w-0">
+              <h2 class="text-sm font-medium text-ink truncate group-hover:underline">番茄牛腩煲</h2>
+              <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>380</span>
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>35m</span>
+                <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">渊</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-order="true" data-kcal="380" data-name="番茄牛腩煲" class="w-9 h-9 rounded-full bg-ink text-card inline-flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        </div>
+
+        <div data-cat="veg" data-dish-id="broccoli" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-row items-center justify-between gap-3.5">
+          <div role="button" tabindex="0" data-open-recipe="broccoli" class="flex-1 flex items-center gap-3.5 min-w-0 text-left group cursor-pointer">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCXNi435rQ2Bk_1k47CfjPzDQPbVRog4LI-S11vBabOC3xZS8PojKRs9aS9zyicQptJZE7QSItlcPl9Zk8lhEfdNLdIiu-wX2Dk6dGeTdLR7_uz5Yb0Pq37Dbc8oUCEM_c48hxRfRsvD9gzf8862cMPp2uIdu4h_9K2xVFe8yu6-npr9wikjDoc-JNq7Xx5p-bEs9_YmVxuSFHR47BHDYSPquCbo1Qh5p3-ji9K4Nlhhb3cDQXorwzkp0vYsC63" alt="蒜蓉蒸西兰花" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="11f2d19533fec956===../../images/dish_garlic_broccoli.jpg">
+            <div class="flex-1 min-w-0">
+              <h2 class="text-sm font-medium text-ink truncate group-hover:underline">蒜蓉蒸西兰花</h2>
+              <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>110</span>
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>10m</span>
+                <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">渊</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-order="true" data-kcal="110" data-name="蒜蓉蒸西兰花" class="w-9 h-9 rounded-full bg-ink text-card inline-flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        </div>
+
+        <div data-cat="meat" data-dish-id="chicken" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-row items-center justify-between gap-3.5">
+          <div role="button" tabindex="0" data-open-recipe="chicken" class="flex-1 flex items-center gap-3.5 min-w-0 text-left group cursor-pointer">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAskY4W06LAzCK0Drx6nH4L0NrLVQ_8UmE9LeoqmOBCr6XYqWNkrk8mHGUR0Xm52a1l3y9aNZ1zANbSDYsqVbaCuYBJeSIi1W3IRFiNJKw2cS1a_E46awclTNQ67V3ld7qh4Q_S6x3aetA8Bjsu--JaMBfVKL7rwtMzI3NySVz4Bi2GQbkVa_v3q28vC6LOHla2xUHpk8V18KU86miRFM4IcdQonFxHgeTBZs8fOSw2GGzTAfyicCZEPd1ba3k7-w" alt="照烧鸡腿饭" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="f0d67c48535fa5e6===../../images/dish_teriyaki_chicken.jpg">
+            <div class="flex-1 min-w-0">
+              <h2 class="text-sm font-medium text-ink truncate group-hover:underline">照烧鸡腿饭</h2>
+              <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>460</span>
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>25m</span>
+                <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">渊</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-order="false" data-kcal="460" data-name="照烧鸡腿饭" class="w-9 h-9 rounded-full bg-subtle text-ink border border-line inline-flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+          </button>
+        </div>
+
+        <div data-cat="light" data-dish-id="quinoa" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-row items-center justify-between gap-3.5">
+          <div role="button" tabindex="0" data-open-recipe="quinoa" class="flex-1 flex items-center gap-3.5 min-w-0 text-left group cursor-pointer">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBFWbSLAJzyf26sfMuMd0573uGcRNS15djKOfSlsspCaZ5vTjg8zOM7A_6rRlskSMKDTrFhfrAI2kwR_Lzs8C7taqo9hEU7qNpVhUPE91R7FBTsGgU0tdDfp_p8SWUzmv-uU_mXgFRYPP4fekdtnJa27cMzkzl_YpYBF2TFl5h9VlZbBKg-k-IZAq4EAeRG5PLRL3GlsG50mZsbT3c3A3uxxcUm9B2LgFpKkmYUs3A4DcyWulxHxqdZfO4" alt="鸡胸肉藜麦碗" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="95eb5ce420c099d7===../../images/meal_quinoa_bowl.jpg">
+            <div class="flex-1 min-w-0">
+              <h2 class="text-sm font-medium text-ink truncate group-hover:underline">鸡胸肉藜麦碗</h2>
+              <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>340</span>
+                <span class="inline-flex items-center gap-1"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>15m</span>
+                <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">莹</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-order="false" data-kcal="340" data-name="鸡胸肉藜麦碗" class="w-9 h-9 rounded-full bg-subtle text-ink border border-line inline-flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+          </button>
+        </div>
+      </main>
+
+      <div class="fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-40px)] max-w-sm z-20">
+        <div class="w-full bg-ink text-card rounded-full pl-5 pr-2 py-2 shadow-soft flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs font-mono tabular-nums">
+            <span id="selectedCount" class="font-semibold">2 道</span>
+            <span class="text-card/40">·</span>
+            <span id="selectedKcal" class="text-subtle">490 kcal</span>
+          </div>
+          <button id="notifyBtn" type="button" class="px-4 py-1.5 rounded-full bg-card text-ink text-xs font-medium transition-opacity">通知双方</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 4: 菜谱详情 ==================== -->
+    <div id="view-recipe" class="hidden flex-1 px-5 pt-1 flex flex-col gap-4">
+      <section class="bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-col gap-3">
+        <img id="recipeHeroImg" src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="菜谱" class="w-full h-44 rounded-xl object-cover" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+        <div class="px-1 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="recipeTitle" class="text-base font-semibold text-ink truncate">番茄牛腩煲</h2>
+            <p id="recipeMeta" class="text-xs text-muted font-mono tabular-nums mt-1">380 kcal · 35m · 渊渊的拿手菜</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-card rounded-2xl p-4 shadow-soft border border-line flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs font-semibold text-ink">
+            <svg class="w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            <span>备料清单</span>
+          </div>
+          <span id="recipeIngCount" class="font-mono text-xs text-muted tabular-nums">4 项</span>
+        </div>
+        <div id="recipeIngredients" class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">牛腩块</span><span class="font-mono text-ink/75">500g</span></div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">熟番茄</span><span class="font-mono text-ink/75">3 个</span></div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">白洋葱</span><span class="font-mono text-ink/75">半个</span></div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">番茄膏</span><span class="font-mono text-ink/75">1 勺</span></div>
+        </div>
+      </section>
+
+      <section id="recipeSteps" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-semibold text-ink">做菜方案 · 图文步骤</span>
+          <span class="font-mono text-xs text-muted">3 步</span>
+        </div>
+        <article class="recipe-step bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-col gap-2.5 cursor-pointer transition-opacity">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrChRES6poPSddTsPHr_FUMoWmkTg4kUptwSrXrsuHASHe0i1w3DzQwRKnz5ONqTeMRG4M5iPE7Dsa21WiWmI0VByMqBsI9PQ6oTK9iDSJ6nsu_AQlPzJJGCYZrEWTZnkvtGtyiS64iPg8H8EtF3RnoLAXhIkSKrESxdfS0z1X3IqAWWTAbXL1sfstfFGZir0OMZG-vsJJID_7JVWnWTg__VtXheA-C3ULPiMeAxvJoHNF_VWwyl-5Ug" alt="步骤1" class="w-full h-36 rounded-xl object-cover" data-stitch-original-src="5ef1af5cfbd42ba2===../../images/step_sear_beef.jpg">
+          <div class="px-1 flex items-start gap-2.5">
+            <span class="step-badge w-6 h-6 rounded-full bg-ink text-card font-mono text-xs font-medium inline-flex items-center justify-center shrink-0">1</span>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-ink">冷水焯水后煎香牛腩</p>
+              <p class="text-xs text-muted mt-0.5 leading-relaxed">牛腩加姜片料酒焯水洗净，热锅少油中火煎至表面微焦锁汁。</p>
+            </div>
+          </div>
+        </article>
+        <article class="recipe-step bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-col gap-2.5 cursor-pointer transition-opacity">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDM_VRron_AbDXhYwvcIOz5Ci2QZ2PJb2b9OFIuEX6HqMNGOjMMq9mpaL29DK6U7XEyXCau1UAB2J0DtPC5rj5G3flzlzcdq2qEnjeFDt59BsL71SAhYwkHq66BN_ForQ29bG5Bl6fltSSzD-fzn8oNosw7B1tNl1X2QjW8FoNp8zW6RMbhZatks3Ej5mTDePlqAQwQ0WT_rRXaHtmWZAdypuP6p0PQ-3BzLXDCryL8zYXqmPMPKrhUhhE4" alt="步骤2" class="w-full h-36 rounded-xl object-cover" data-stitch-original-src="ef2fda778858253d===../../images/step_simmer_tomato.jpg">
+          <div class="px-1 flex items-start gap-2.5">
+            <span class="step-badge w-6 h-6 rounded-full bg-ink text-card font-mono text-xs font-medium inline-flex items-center justify-center shrink-0">2</span>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-ink">番茄炒出红油汤底</p>
+              <p class="text-xs text-muted mt-0.5 leading-relaxed">下洋葱碎与去皮番茄丁炒软出沙，加一勺番茄膏和生抽提鲜。</p>
+            </div>
+          </div>
+        </article>
+        <article class="recipe-step bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-col gap-2.5 cursor-pointer transition-opacity">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="步骤3" class="w-full h-36 rounded-xl object-cover" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+          <div class="px-1 flex items-start gap-2.5">
+            <span class="step-badge w-6 h-6 rounded-full bg-ink text-card font-mono text-xs font-medium inline-flex items-center justify-center shrink-0">3</span>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-ink">倒开水慢炖 30 分钟</p>
+              <p class="text-xs text-muted mt-0.5 leading-relaxed">没过牛腩小火焖软，最后大火收汁撒葱花出锅。</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 5: 今晚菜单已发 ==================== -->
+    <div id="view-confirmed" class="hidden flex-1 px-5 pt-2 flex flex-col gap-4">
+      <section class="bg-card rounded-2xl p-5 shadow-soft border border-line flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-sage text-card flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-base font-semibold text-ink">已同步给莹莹和渊渊</h2>
+          <p id="confirmedSummary" class="text-xs text-muted mt-0.5 font-mono tabular-nums">今晚 2 道菜 · 共 490 kcal</p>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-2">
+        <span class="px-1 text-xs font-semibold text-ink">今晚菜单</span>
+        <div id="confirmedDishes" class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+          <div class="py-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="番茄牛腩煲" class="w-12 h-12 rounded-xl object-cover shrink-0" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-ink truncate">番茄牛腩煲</p>
+              <p class="text-xs text-muted font-mono tabular-nums mt-0.5">380 kcal · 35m</p>
+            </div>
+            <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center shrink-0">渊</span>
+          </div>
+          <div class="py-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCXNi435rQ2Bk_1k47CfjPzDQPbVRog4LI-S11vBabOC3xZS8PojKRs9aS9zyicQptJZE7QSItlcPl9Zk8lhEfdNLdIiu-wX2Dk6dGeTdLR7_uz5Yb0Pq37Dbc8oUCEM_c48hxRfRsvD9gzf8862cMPp2uIdu4h_9K2xVFe8yu6-npr9wikjDoc-JNq7Xx5p-bEs9_YmVxuSFHR47BHDYSPquCbo1Qh5p3-ji9K4Nlhhb3cDQXorwzkp0vYsC63" alt="蒜蓉蒸西兰花" class="w-12 h-12 rounded-xl object-cover shrink-0" data-stitch-original-src="11f2d19533fec956===../../images/dish_garlic_broccoli.jpg">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-ink truncate">蒜蓉蒸西兰花</p>
+              <p class="text-xs text-muted font-mono tabular-nums mt-0.5">110 kcal · 10m</p>
+            </div>
+            <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center shrink-0">渊</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-card rounded-2xl p-4 shadow-soft border border-line flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink">今晚买菜清单</span>
+          <span id="confirmedGroceryCount" class="font-mono text-xs text-muted tabular-nums">4 项</span>
+        </div>
+        <div id="confirmedGroceries" class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">牛腩块</span><span class="font-mono text-ink/75">500g</span></div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">熟番茄</span><span class="font-mono text-ink/75">3 个</span></div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">西兰花</span><span class="font-mono text-ink/75">1 颗</span></div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">大蒜</span><span class="font-mono text-ink/75">1 头</span></div>
+        </div>
+        <div class="pt-2 border-t border-subtle flex items-center justify-between gap-2">
+          <span class="text-xs text-muted">加入待办并提醒</span>
+          <div class="inline-flex items-center gap-1">
+            <button type="button" data-grocery-target="together" class="px-2.5 py-1 rounded-full bg-ink text-card text-[11px] font-medium">双方</button>
+            <button type="button" data-grocery-target="wife" class="px-2.5 py-1 rounded-full bg-subtle text-ink/75 text-[11px] font-medium">莹莹</button>
+            <button type="button" data-grocery-target="husband" class="px-2.5 py-1 rounded-full bg-subtle text-ink/75 text-[11px] font-medium">渊渊</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="syncGroceryTodoBtn" type="button" class="w-full py-3.5 rounded-full bg-ink text-card text-sm font-medium shadow-soft">加入待办并通知双方</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 6: 夫妻待办 ==================== -->
+    <div id="view-todos" class="hidden flex-1 flex flex-col">
+      <section class="px-5 pt-1 pb-4 flex items-center gap-2">
+        <button type="button" data-owner-filter="all" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium">全部</button>
+        <button type="button" data-owner-filter="wife" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium">莹莹</button>
+        <button type="button" data-owner-filter="husband" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium">渊渊</button>
+        <button type="button" data-owner-filter="both" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium inline-flex items-center gap-1">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          一起
+        </button>
+      </section>
+
+      <main id="todoMain" class="flex-1 px-5 flex flex-col gap-5">
+        <section class="flex flex-col gap-2">
+          <div class="px-1 flex items-center gap-2 text-xs"><span class="font-semibold text-ink">今天</span><span class="font-mono text-muted">12/06</span></div>
+          <div id="todayList" class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+            <label data-owner="both" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">晚饭后一起散步</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">20:30</span><span class="px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">一起</span></span>
+            </label>
+            <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">下班拿快递</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">18:00</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span></span>
+            </label>
+            <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">买牛腩和番茄</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">17:30</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span></span>
+            </label>
+            <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" checked class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-muted line-through truncate">预约煮糙米饭</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">09:00</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="flex flex-col gap-2">
+          <div class="px-1 flex items-center gap-2 text-xs"><span class="font-semibold text-ink">明天</span><span class="font-mono text-muted">12/07</span></div>
+          <div class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+            <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">早起做燕麦酸奶杯</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">08:00</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span></span>
+            </label>
+            <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">取干洗大衣</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">14:00</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="flex flex-col gap-2">
+          <div class="px-1 flex items-center gap-2 text-xs"><span class="font-semibold text-ink">本周</span></div>
+          <div id="weekList" class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+            <label data-owner="both" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">周末一起采购食材</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">10:00</span><span class="px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">一起</span></span>
+            </label>
+            <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">给阳台绿植换水</span></span>
+              <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">11:00</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span></span>
+            </label>
+          </div>
+        </section>
+
+        <section id="laterSection" class="flex flex-col gap-2">
+          <button id="openLaterSheetBtn" type="button" class="w-full bg-card rounded-2xl px-4 py-3.5 shadow-soft border border-line flex items-center justify-between gap-3 text-left">
+            <span class="text-sm font-medium text-ink">远期计划</span>
+            <span id="laterSummaryLabel" class="px-2.5 py-0.5 rounded-full bg-subtle text-xs text-ink/75 truncate">预约年度体检 等 3 项</span>
+          </button>
+        </section>
+      </main>
+
+      <button id="openTodoAddBtn" type="button" class="fixed bottom-20 right-5 z-20 w-12 h-12 rounded-full bg-ink text-card shadow-lg inline-flex items-center justify-center" aria-label="新增待办">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+      </button>
+    </div>
+
+    <!-- ==================== VIEW 7: 绑定邀请 ==================== -->
+    <div id="view-invite" class="hidden flex-1 px-5 pt-4 flex flex-col gap-5">
+      <section class="bg-card rounded-2xl p-6 shadow-soft border border-line flex flex-col items-center text-center gap-4">
+        <div class="flex items-center justify-center gap-4">
+          <span class="w-12 h-12 rounded-full bg-ink text-card text-base font-medium inline-flex items-center justify-center">莹</span>
+          <div class="w-10 border-t border-dashed border-line"></div>
+          <span class="w-12 h-12 rounded-full bg-sage text-card text-base font-medium inline-flex items-center justify-center">渊</span>
+        </div>
+        <div>
+          <h2 class="text-base font-semibold text-ink">莹莹 &amp; 渊渊的小空间</h2>
+          <p class="text-xs text-muted mt-1">已开启双向同步 · 饮食、点菜与待办实时通知对方</p>
+        </div>
+      </section>
+      <button id="backFromInviteBtn" type="button" class="w-full py-3.5 rounded-full bg-ink text-card text-sm font-medium shadow-soft">回到时间线</button>
+    </div>
+
+    <!-- Bottom 3-Tab Bar -->
+    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-card/90 backdrop-blur-md border-t border-line px-6 py-2.5 grid grid-cols-3">
+      <button type="button" data-tab="timeline" class="flex flex-col items-center gap-1 text-ink">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span class="text-[11px] font-semibold">饮食</span>
+      </button>
+      <button type="button" data-tab="menu" class="flex flex-col items-center gap-1 text-muted">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
+        <span class="text-[11px]">点菜</span>
+      </button>
+      <button type="button" data-tab="todos" class="flex flex-col items-center gap-1 text-muted">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        <span class="text-[11px]">待办</span>
+      </button>
+    </nav>
+
+    <!-- Modals & Sheets -->
+    <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+    <input id="albumInput" type="file" accept="image/*" class="hidden">
+
+    <div id="mediaSheet" class="hidden fixed inset-0 z-50 bg-ink/30 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-md bg-canvas rounded-t-3xl p-4 flex flex-col gap-2">
+        <div class="bg-card rounded-2xl overflow-hidden divide-y divide-subtle border border-line">
+          <button id="takePhotoBtn" type="button" class="w-full py-3.5 text-sm font-medium text-ink">拍照</button>
+          <button id="pickAlbumBtn" type="button" class="w-full py-3.5 text-sm font-medium text-ink">从相册选择</button>
+          <button id="demoRecognizeBtn" type="button" class="w-full py-3.5 text-sm font-medium text-sage">用示例图体验识别</button>
+        </div>
+        <button id="cancelSheetBtn" type="button" class="w-full py-3.5 rounded-2xl bg-card border border-line text-sm font-medium text-muted">取消</button>
+      </div>
+    </div>
+
+    <div id="laterSheet" class="hidden fixed inset-0 z-50 bg-ink/30 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-md bg-canvas rounded-t-3xl p-5 flex flex-col gap-3 border-t border-line">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-semibold text-ink">远期计划</span>
+          <button type="button" id="closeLaterSheet" class="text-xs text-muted">关闭</button>
+        </div>
+        <div id="laterList" class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+          <label data-owner="both" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+            <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">预约年度体检</span></span>
+            <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">01/15</span><span class="px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">一起</span></span>
+          </label>
+          <label data-owner="wife" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+            <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">换季整理衣柜</span></span>
+            <span class="flex items-center gap-2 shrink-0"><span class="text-xs text-muted">长期</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">莹</span></span>
+          </label>
+          <label data-owner="husband" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+            <span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate">续费家庭宽带</span></span>
+            <span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">02/01</span><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center">渊</span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div id="todoModal" class="hidden fixed inset-0 z-50 bg-ink/30 backdrop-blur-sm flex items-end justify-center">
+      <div class="w-full max-w-md bg-card rounded-t-3xl p-5 flex flex-col gap-3 border-t border-line">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-ink">新待办</h3>
+          <button type="button" id="closeTodoModal" class="text-xs text-muted">关闭</button>
+        </div>
+        <form id="quickAddForm" class="flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <input id="quickAddInput" type="text" required placeholder="写一条待办..." class="flex-1 min-w-0 rounded-xl bg-subtle border border-line px-3 py-2.5 text-sm text-ink">
+            <input id="quickAddTime" type="time" value="19:00" class="w-24 shrink-0 rounded-xl bg-subtle border border-line px-2 py-2.5 text-xs font-mono text-ink">
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-horizon="today" class="px-3 py-1 rounded-full bg-ink text-card text-xs font-medium">今天</button>
+            <button type="button" data-horizon="week" class="px-3 py-1 rounded-full bg-subtle text-ink/75 text-xs font-medium">本周</button>
+            <button type="button" data-horizon="later" class="px-3 py-1 rounded-full bg-subtle text-ink/75 text-xs font-medium">以后</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-new-owner="wife" class="px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium">莹</button>
+              <button type="button" data-new-owner="husband" class="px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium">渊</button>
+              <button type="button" data-new-owner="both" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium">一起</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs text-muted cursor-pointer">
+              <input type="checkbox" checked class="w-3.5 h-3.5 rounded border-line text-ink focus:ring-0">
+              <span>提醒双方</span>
+            </label>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-ink text-card text-xs font-medium">添加并通知</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg|||7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg|||5ef1af5cfbd42ba2===../../images/step_sear_beef.jpg|||ef2fda778858253d===../../images/step_simmer_tomato.jpg|||7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg|||11f2d19533fec956===../../images/dish_garlic_broccoli.jpg|||11f2d19533fec956===../../images/dish_garlic_broccoli.jpg|||ef2fda778858253d===../../images/step_simmer_tomato.jpg|||11f2d19533fec956===../../images/dish_garlic_broccoli.jpg|||f0d67c48535fa5e6===../../images/dish_teriyaki_chicken.jpg|||5ef1af5cfbd42ba2===../../images/step_sear_beef.jpg|||f0d67c48535fa5e6===../../images/dish_teriyaki_chicken.jpg|||f0d67c48535fa5e6===../../images/dish_teriyaki_chicken.jpg|||95eb5ce420c099d7===../../images/meal_quinoa_bowl.jpg|||95eb5ce420c099d7===../../images/meal_quinoa_bowl.jpg|||5ef1af5cfbd42ba2===../../images/step_sear_beef.jpg|||95eb5ce420c099d7===../../images/meal_quinoa_bowl.jpg">
+    (function () {
+      const views = ['timeline', 'recognition', 'menu', 'recipe', 'confirmed', 'todos', 'invite'];
+      const headerLeft = document.getElementById('headerLeftSlot');
+      const bottomNav = document.getElementById('bottomNav');
+
+      function showView(name, backTarget) {
+        views.forEach(function (v) {
+          document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+        });
+        const isRoot = name === 'timeline' || name === 'menu' || name === 'todos';
+        bottomNav.classList.toggle('hidden', !isRoot);
+
+        if (isRoot) {
+          headerLeft.innerHTML = '';
+        } else {
+          const target = backTarget || 'timeline';
+          const label = target === 'menu' ? '点菜' : (target === 'todos' ? '待办' : '饮食');
+          headerLeft.innerHTML = '<button id="dynamicBackBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-card shadow-soft border border-line px-3 py-1.5 text-xs font-medium text-ink"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>' + label + '</span></button>';
+          document.getElementById('dynamicBackBtn').addEventListener('click', function () { showView(target); });
+        }
+
+        document.querySelectorAll('#bottomNav [data-tab]').forEach(function (btn) {
+          const active = btn.getAttribute('data-tab') === name;
+          btn.className = active ? 'flex flex-col items-center gap-1 text-ink' : 'flex flex-col items-center gap-1 text-muted';
+          btn.querySelector('span').className = active ? 'text-[11px] font-semibold' : 'text-[11px]';
+        });
+      }
+
+      document.getElementById('backFromInviteBtn').addEventListener('click', function () { showView('timeline'); });
+      document.querySelectorAll('#bottomNav [data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () { showView(btn.getAttribute('data-tab')); });
+      });
+
+      // Timeline date & camera
+      const days = [
+        { date: '12/01', week: '周一', kcal: 1510, p: '84g', c: '158g', f: '40g' },
+        { date: '12/02', week: '周二', kcal: 1440, p: '80g', c: '150g', f: '39g' },
+        { date: '12/03', week: '周三', kcal: 1680, p: '95g', c: '172g', f: '46g' },
+        { date: '12/04', week: '周四', kcal: 1290, p: '74g', c: '132g', f: '35g' },
+        { date: '12/05', week: '周五', kcal: 1620, p: '92g', c: '168g', f: '44g' },
+        { date: '12/06', week: '周六', kcal: 1380, p: '78g', c: '142g', f: '38g' },
+        { date: '12/07', week: '周日', kcal: 0, p: '0g', c: '0g', f: '0g' }
+      ];
+      let dayIdx = 5;
+      function renderDay() {
+        const d = days[dayIdx];
+        const isEmpty = d.kcal === 0;
+        document.getElementById('mealTimeline').classList.toggle('hidden', isEmpty);
+        document.getElementById('timelineEmpty').classList.toggle('hidden', !isEmpty);
+        document.getElementById('selectedDateLabel').textContent = d.date;
+        document.getElementById('selectedWeekdayLabel').textContent = d.week;
+        document.querySelectorAll('[data-day-idx]').forEach(function (btn, idx) {
+          const active = idx === dayIdx;
+          const hasLog = days[idx].kcal > 0;
+          btn.className = active
+            ? 'py-2 rounded-xl flex flex-col items-center gap-1 bg-ink text-card shadow-soft transition-colors'
+            : 'py-2 rounded-xl flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors';
+          const spans = btn.querySelectorAll('span');
+          spans[0].className = active ? 'text-[10px] text-card/70' : 'text-[10px]';
+          spans[1].className = active ? 'font-mono text-xs font-semibold tabular-nums' : 'font-mono text-xs font-medium tabular-nums';
+          spans[2].className = active ? 'w-1 h-1 rounded-full bg-sage' : (hasLog ? 'w-1 h-1 rounded-full bg-line' : 'w-1 h-1 rounded-full bg-transparent');
+        });
+        document.getElementById('kcalConsumed').textContent = d.kcal.toLocaleString();
+        document.getElementById('kcalRemaining').textContent = Math.max(0, 1800 - d.kcal) + ' kcal';
+        document.getElementById('kcalProgress').style.width = Math.min(100, (d.kcal / 1800) * 100).toFixed(1) + '%';
+        document.getElementById('macroP').textContent = d.p;
+        document.getElementById('macroC').textContent = d.c;
+        document.getElementById('macroF').textContent = d.f;
+      }
+      document.querySelectorAll('[data-day-idx]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          dayIdx = parseInt(btn.getAttribute('data-day-idx'), 10);
+          renderDay();
+        });
+      });
+
+      const sheet = document.getElementById('mediaSheet');
+      const cameraInput = document.getElementById('cameraInput');
+      const albumInput = document.getElementById('albumInput');
+      document.getElementById('fabMealBtn').addEventListener('click', function () { sheet.classList.remove('hidden'); });
+      document.getElementById('cancelSheetBtn').addEventListener('click', function () { sheet.classList.add('hidden'); });
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.add('hidden'); });
+      document.getElementById('takePhotoBtn').addEventListener('click', function () { sheet.classList.add('hidden'); cameraInput.click(); });
+      document.getElementById('pickAlbumBtn').addEventListener('click', function () { sheet.classList.add('hidden'); albumInput.click(); });
+      document.getElementById('demoRecognizeBtn').addEventListener('click', function () {
+        sheet.classList.add('hidden');
+        document.getElementById('recImg').src = 'https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI';
+        showView('recognition', 'timeline');
+      });
+      function onFilePicked(e) {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        document.getElementById('recImg').src = URL.createObjectURL(f);
+        e.target.value = '';
+        showView('recognition', 'timeline');
+      }
+      cameraInput.addEventListener('change', onFilePicked);
+      albumInput.addEventListener('change', onFilePicked);
+
+      // Recognition
+      let recFactor = 1;
+      let recOwner = '莹';
+      document.querySelectorAll('[data-portion]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          recFactor = parseFloat(btn.getAttribute('data-portion')) || 1;
+          document.querySelectorAll('[data-portion]').forEach(function (b) {
+            b.className = b === btn ? 'px-3 py-1 rounded-full text-xs font-mono bg-card text-ink shadow-soft font-medium' : 'px-3 py-1 rounded-full text-xs font-mono text-muted';
+          });
+          document.getElementById('recKcal').textContent = Math.round(410 * recFactor);
+          document.getElementById('recP').textContent = Math.round(28 * recFactor) + 'g';
+          document.getElementById('recC').textContent = Math.round(42 * recFactor) + 'g';
+          document.getElementById('recF').textContent = Math.round(14 * recFactor) + 'g';
+        });
+      });
+      document.querySelectorAll('[data-rec-owner]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          recOwner = btn.getAttribute('data-rec-owner');
+          document.querySelectorAll('[data-rec-owner]').forEach(function (b) {
+            b.className = b === btn ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium' : 'px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium';
+          });
+        });
+      });
+      document.getElementById('cancelRecBtn').addEventListener('click', function () { showView('timeline'); });
+      document.getElementById('commitMealBtn').addEventListener('click', function () {
+        const addKcal = Math.round(410 * recFactor);
+        const addP = Math.round(28 * recFactor);
+        const addC = Math.round(42 * recFactor);
+        const addF = Math.round(14 * recFactor);
+        const cur = days[dayIdx];
+        const wasEmpty = cur.kcal === 0;
+        cur.kcal += addKcal;
+        cur.p = (parseInt(cur.p, 10) + addP) + 'g';
+        cur.c = (parseInt(cur.c, 10) + addC) + 'g';
+        cur.f = (parseInt(cur.f, 10) + addF) + 'g';
+        const tl = document.getElementById('mealTimeline');
+        if (wasEmpty) {
+          tl.innerHTML = '<div class="absolute left-[5px] top-6 bottom-6 w-px bg-line" aria-hidden="true"></div>';
+        }
+        const row = document.createElement('div');
+        row.className = 'relative flex items-center gap-3.5';
+        row.innerHTML = '<span class="w-[11px] h-[11px] rounded-full bg-ink ring-4 ring-canvas shrink-0 z-10"></span><div class="flex-1 bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5 min-w-0"><img src="' + document.getElementById('recImg').src + '" class="w-14 h-14 rounded-xl object-cover shrink-0"><div class="flex-1 min-w-0 flex flex-col gap-1.5"><div class="flex items-baseline justify-between gap-2"><p class="text-sm font-medium text-ink truncate">番茄牛腩配糙米</p><span class="font-mono text-xs text-muted tabular-nums shrink-0">刚刚</span></div><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center">' + recOwner + '</span><span class="text-xs text-muted">晚餐</span></div><span class="font-mono text-xs font-medium text-ink tabular-nums">' + addKcal + ' kcal</span></div></div></div>';
+        tl.insertBefore(row, tl.children[1] || null);
+        renderDay();
+        showView('timeline');
+      });
+
+      // Menu & Recipe
+      const recipes = {
+        beef: {
+          title: '番茄牛腩煲', kcal: 380, time: '35m', chef: '渊', meta: '380 kcal · 35m · 渊渊的拿手菜', img: 'https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI',
+          ingredients: [['牛腩块', '500g'], ['熟番茄', '3 个'], ['白洋葱', '半个'], ['番茄膏', '1 勺']],
+          steps: [
+            ['https://lh3.googleusercontent.com/aida/ALJJyrChRES6poPSddTsPHr_FUMoWmkTg4kUptwSrXrsuHASHe0i1w3DzQwRKnz5ONqTeMRG4M5iPE7Dsa21WiWmI0VByMqBsI9PQ6oTK9iDSJ6nsu_AQlPzJJGCYZrEWTZnkvtGtyiS64iPg8H8EtF3RnoLAXhIkSKrESxdfS0z1X3IqAWWTAbXL1sfstfFGZir0OMZG-vsJJID_7JVWnWTg__VtXheA-C3ULPiMeAxvJoHNF_VWwyl-5Ug', '冷水焯水后煎香牛腩', '牛腩加姜片料酒焯水洗净，热锅少油中火煎至表面微焦锁汁。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrDM_VRron_AbDXhYwvcIOz5Ci2QZ2PJb2b9OFIuEX6HqMNGOjMMq9mpaL29DK6U7XEyXCau1UAB2J0DtPC5rj5G3flzlzcdq2qEnjeFDt59BsL71SAhYwkHq66BN_ForQ29bG5Bl6fltSSzD-fzn8oNosw7B1tNl1X2QjW8FoNp8zW6RMbhZatks3Ej5mTDePlqAQwQ0WT_rRXaHtmWZAdypuP6p0PQ-3BzLXDCryL8zYXqmPMPKrhUhhE4', '番茄炒出红油汤底', '下洋葱碎与去皮番茄丁炒软出沙，加一勺番茄膏和生抽提鲜。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI', '倒开水慢炖 30 分钟', '没过牛腩小火焖软，最后大火收汁撒葱花出锅。']
+          ]
+        },
+        broccoli: {
+          title: '蒜蓉蒸西兰花', kcal: 110, time: '10m', chef: '渊', meta: '110 kcal · 10m · 渊渊的拿手菜', img: 'https://lh3.googleusercontent.com/aida/ALJJyrCXNi435rQ2Bk_1k47CfjPzDQPbVRog4LI-S11vBabOC3xZS8PojKRs9aS9zyicQptJZE7QSItlcPl9Zk8lhEfdNLdIiu-wX2Dk6dGeTdLR7_uz5Yb0Pq37Dbc8oUCEM_c48hxRfRsvD9gzf8862cMPp2uIdu4h_9K2xVFe8yu6-npr9wikjDoc-JNq7Xx5p-bEs9_YmVxuSFHR47BHDYSPquCbo1Qh5p3-ji9K4Nlhhb3cDQXorwzkp0vYsC63',
+          ingredients: [['西兰花', '1 颗'], ['大蒜', '1 头'], ['蒸鱼豉油', '2 勺'], ['橄榄油', '1 勺']],
+          steps: [
+            ['https://lh3.googleusercontent.com/aida/ALJJyrCXNi435rQ2Bk_1k47CfjPzDQPbVRog4LI-S11vBabOC3xZS8PojKRs9aS9zyicQptJZE7QSItlcPl9Zk8lhEfdNLdIiu-wX2Dk6dGeTdLR7_uz5Yb0Pq37Dbc8oUCEM_c48hxRfRsvD9gzf8862cMPp2uIdu4h_9K2xVFe8yu6-npr9wikjDoc-JNq7Xx5p-bEs9_YmVxuSFHR47BHDYSPquCbo1Qh5p3-ji9K4Nlhhb3cDQXorwzkp0vYsC63', '切小朵盐水浸泡洗净', '西兰花掰成小朵淡盐水泡 5 分钟，沥干备用。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrDM_VRron_AbDXhYwvcIOz5Ci2QZ2PJb2b9OFIuEX6HqMNGOjMMq9mpaL29DK6U7XEyXCau1UAB2J0DtPC5rj5G3flzlzcdq2qEnjeFDt59BsL71SAhYwkHq66BN_ForQ29bG5Bl6fltSSzD-fzn8oNosw7B1tNl1X2QjW8FoNp8zW6RMbhZatks3Ej5mTDePlqAQwQ0WT_rRXaHtmWZAdypuP6p0PQ-3BzLXDCryL8zYXqmPMPKrhUhhE4', '水开蒸 4 分钟保持脆嫩', '沸水上锅中火蒸 4 分钟，保持翠绿口感不发黄。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrCXNi435rQ2Bk_1k47CfjPzDQPbVRog4LI-S11vBabOC3xZS8PojKRs9aS9zyicQptJZE7QSItlcPl9Zk8lhEfdNLdIiu-wX2Dk6dGeTdLR7_uz5Yb0Pq37Dbc8oUCEM_c48hxRfRsvD9gzf8862cMPp2uIdu4h_9K2xVFe8yu6-npr9wikjDoc-JNq7Xx5p-bEs9_YmVxuSFHR47BHDYSPquCbo1Qh5p3-ji9K4Nlhhb3cDQXorwzkp0vYsC63', '淋热油蒜蓉汁上桌', '蒜末加少许热油激发香味，拌入蒸鱼豉油淋在花朵上。']
+          ]
+        },
+        chicken: {
+          title: '照烧鸡腿饭', kcal: 460, time: '25m', chef: '渊', meta: '460 kcal · 25m · 渊渊的拿手菜', img: 'https://lh3.googleusercontent.com/aida/ALJJyrAskY4W06LAzCK0Drx6nH4L0NrLVQ_8UmE9LeoqmOBCr6XYqWNkrk8mHGUR0Xm52a1l3y9aNZ1zANbSDYsqVbaCuYBJeSIi1W3IRFiNJKw2cS1a_E46awclTNQ67V3ld7qh4Q_S6x3aetA8Bjsu--JaMBfVKL7rwtMzI3NySVz4Bi2GQbkVa_v3q28vC6LOHla2xUHpk8V18KU86miRFM4IcdQonFxHgeTBZs8fOSw2GGzTAfyicCZEPd1ba3k7-w',
+          ingredients: [['去骨鸡腿', '2 只'], ['糙米饭', '2 碗'], ['照烧汁', '3 勺'], ['焯水青菜', '1 把']],
+          steps: [
+            ['https://lh3.googleusercontent.com/aida/ALJJyrChRES6poPSddTsPHr_FUMoWmkTg4kUptwSrXrsuHASHe0i1w3DzQwRKnz5ONqTeMRG4M5iPE7Dsa21WiWmI0VByMqBsI9PQ6oTK9iDSJ6nsu_AQlPzJJGCYZrEWTZnkvtGtyiS64iPg8H8EtF3RnoLAXhIkSKrESxdfS0z1X3IqAWWTAbXL1sfstfFGZir0OMZG-vsJJID_7JVWnWTg__VtXheA-C3ULPiMeAxvJoHNF_VWwyl-5Ug', '鸡皮朝下小火逼出油脂', '平底锅不放油，鸡皮朝下小火慢煎至金黄酥脆。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrAskY4W06LAzCK0Drx6nH4L0NrLVQ_8UmE9LeoqmOBCr6XYqWNkrk8mHGUR0Xm52a1l3y9aNZ1zANbSDYsqVbaCuYBJeSIi1W3IRFiNJKw2cS1a_E46awclTNQ67V3ld7qh4Q_S6x3aetA8Bjsu--JaMBfVKL7rwtMzI3NySVz4Bi2GQbkVa_v3q28vC6LOHla2xUHpk8V18KU86miRFM4IcdQonFxHgeTBZs8fOSw2GGzTAfyicCZEPd1ba3k7-w', '倒入照烧汁收浓挂汁', '翻面煎熟后淋入照烧汁，加少许清水小火收至浓稠。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrAskY4W06LAzCK0Drx6nH4L0NrLVQ_8UmE9LeoqmOBCr6XYqWNkrk8mHGUR0Xm52a1l3y9aNZ1zANbSDYsqVbaCuYBJeSIi1W3IRFiNJKw2cS1a_E46awclTNQ67V3ld7qh4Q_S6x3aetA8Bjsu--JaMBfVKL7rwtMzI3NySVz4Bi2GQbkVa_v3q28vC6LOHla2xUHpk8V18KU86miRFM4IcdQonFxHgeTBZs8fOSw2GGzTAfyicCZEPd1ba3k7-w', '切块铺在热饭上配青菜', '鸡腿切条盖在糙米饭上，淋余汁撒白芝麻即可。']
+          ]
+        },
+        quinoa: {
+          title: '鸡胸肉藜麦碗', kcal: 340, time: '15m', chef: '莹', meta: '340 kcal · 15m · 莹莹的拿手菜', img: 'https://lh3.googleusercontent.com/aida/ALJJyrBFWbSLAJzyf26sfMuMd0573uGcRNS15djKOfSlsspCaZ5vTjg8zOM7A_6rRlskSMKDTrFhfrAI2kwR_Lzs8C7taqo9hEU7qNpVhUPE91R7FBTsGgU0tdDfp_p8SWUzmv-uU_mXgFRYPP4fekdtnJa27cMzkzl_YpYBF2TFl5h9VlZbBKg-k-IZAq4EAeRG5PLRL3GlsG50mZsbT3c3A3uxxcUm9B2LgFpKkmYUs3A4DcyWulxHxqdZfO4',
+          ingredients: [['鸡胸肉', '180g'], ['三色藜麦', '60g'], ['圣女果', '6 颗'], ['牛油果', '半个']],
+          steps: [
+            ['https://lh3.googleusercontent.com/aida/ALJJyrBFWbSLAJzyf26sfMuMd0573uGcRNS15djKOfSlsspCaZ5vTjg8zOM7A_6rRlskSMKDTrFhfrAI2kwR_Lzs8C7taqo9hEU7qNpVhUPE91R7FBTsGgU0tdDfp_p8SWUzmv-uU_mXgFRYPP4fekdtnJa27cMzkzl_YpYBF2TFl5h9VlZbBKg-k-IZAq4EAeRG5PLRL3GlsG50mZsbT3c3A3uxxcUm9B2LgFpKkmYUs3A4DcyWulxHxqdZfO4', '藜麦煮 12 分钟滤干', '水开下洗净的藜麦煮至透亮出小芽，捞出晾凉。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrChRES6poPSddTsPHr_FUMoWmkTg4kUptwSrXrsuHASHe0i1w3DzQwRKnz5ONqTeMRG4M5iPE7Dsa21WiWmI0VByMqBsI9PQ6oTK9iDSJ6nsu_AQlPzJJGCYZrEWTZnkvtGtyiS64iPg8H8EtF3RnoLAXhIkSKrESxdfS0z1X3IqAWWTAbXL1sfstfFGZir0OMZG-vsJJID_7JVWnWTg__VtXheA-C3ULPiMeAxvJoHNF_VWwyl-5Ug', '黑胡椒海盐煎香鸡胸', '鸡胸肉切片用黑胡椒海盐腌 5 分钟，少油两面煎熟。'],
+            ['https://lh3.googleusercontent.com/aida/ALJJyrBFWbSLAJzyf26sfMuMd0573uGcRNS15djKOfSlsspCaZ5vTjg8zOM7A_6rRlskSMKDTrFhfrAI2kwR_Lzs8C7taqo9hEU7qNpVhUPE91R7FBTsGgU0tdDfp_p8SWUzmv-uU_mXgFRYPP4fekdtnJa27cMzkzl_YpYBF2TFl5h9VlZbBKg-k-IZAq4EAeRG5PLRL3GlsG50mZsbT3c3A3uxxcUm9B2LgFpKkmYUs3A4DcyWulxHxqdZfO4', '拼碗淋油醋汁拌匀', '铺底藜麦，码上鸡胸、牛油果与圣女果，淋油醋汁。']
+          ]
+        }
+      };
+
+      function openRecipe(id) {
+        const r = recipes[id];
+        if (!r) return;
+        document.getElementById('recipeTitle').textContent = r.title;
+        document.getElementById('recipeMeta').textContent = r.meta;
+        document.getElementById('recipeHeroImg').src = r.img;
+        document.getElementById('recipeIngCount').textContent = r.ingredients.length + ' 项';
+        document.getElementById('recipeIngredients').innerHTML = r.ingredients.map(function (item) {
+          return '<div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">' + item[0] + '</span><span class="font-mono text-ink/75">' + item[1] + '</span></div>';
+        }).join('');
+        const stepsWrap = document.getElementById('recipeSteps');
+        const header = stepsWrap.firstElementChild.outerHTML;
+        stepsWrap.innerHTML = header + r.steps.map(function (s, idx) {
+          return '<article class="recipe-step bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-col gap-2.5 cursor-pointer transition-opacity"><img src="' + s[0] + '" alt="步骤' + (idx + 1) + '" class="w-full h-36 rounded-xl object-cover"><div class="px-1 flex items-start gap-2.5"><span class="step-badge w-6 h-6 rounded-full bg-ink text-card font-mono text-xs font-medium inline-flex items-center justify-center shrink-0">' + (idx + 1) + '</span><div class="min-w-0"><p class="text-sm font-medium text-ink">' + s[1] + '</p><p class="text-xs text-muted mt-0.5 leading-relaxed">' + s[2] + '</p></div></div></article>';
+        }).join('');
+        showView('recipe', 'menu');
+      }
+
+      document.getElementById('recipeSteps').addEventListener('click', function (e) {
+        const card = e.target.closest('.recipe-step');
+        if (!card) return;
+        const steps = Array.from(document.querySelectorAll('#recipeSteps .recipe-step'));
+        const idx = steps.indexOf(card);
+        const done = card.getAttribute('data-done') === 'true';
+        const badge = card.querySelector('.step-badge');
+        card.setAttribute('data-done', done ? 'false' : 'true');
+        card.classList.toggle('opacity-60', !done);
+        badge.className = done ? 'step-badge w-6 h-6 rounded-full bg-ink text-card font-mono text-xs font-medium inline-flex items-center justify-center shrink-0' : 'step-badge w-6 h-6 rounded-full bg-sage text-card inline-flex items-center justify-center shrink-0';
+        badge.innerHTML = done ? String(idx + 1) : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
+      });
+
+      function updateOrderSummary() {
+        let count = 0, kcal = 0;
+        document.querySelectorAll('#dishList [data-order="true"]').forEach(function (b) {
+          count += 1; kcal += parseInt(b.getAttribute('data-kcal'), 10) || 0;
+        });
+        document.getElementById('selectedCount').textContent = count + ' 道';
+        document.getElementById('selectedKcal').textContent = kcal + ' kcal';
+        document.getElementById('confirmedSummary').textContent = '今晚 ' + count + ' 道菜 · 共 ' + kcal + ' kcal';
+        const nb = document.getElementById('notifyBtn');
+        nb.disabled = count === 0;
+        nb.classList.toggle('opacity-50', count === 0);
+        nb.textContent = count === 0 ? '先选几道菜' : '通知双方';
+      }
+
+      let currentGroceryItems = [];
+      function renderConfirmedView() {
+        const selectedIds = [];
+        document.querySelectorAll('#dishList [data-dish-id]').forEach(function (card) {
+          const btn = card.querySelector('[data-order="true"]');
+          if (btn) selectedIds.push(card.getAttribute('data-dish-id'));
+        });
+        document.getElementById('confirmedDishes').innerHTML = selectedIds.map(function (id) {
+          const r = recipes[id];
+          return '<div class="py-3 flex items-center gap-3"><img src="' + r.img + '" alt="' + r.title + '" class="w-12 h-12 rounded-xl object-cover shrink-0"><div class="flex-1 min-w-0"><p class="text-sm font-medium text-ink truncate">' + r.title + '</p><p class="text-xs text-muted font-mono tabular-nums mt-0.5">' + r.kcal + ' kcal · ' + r.time + '</p></div><span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center shrink-0">' + r.chef + '</span></div>';
+        }).join('');
+        const seen = {};
+        currentGroceryItems = [];
+        selectedIds.forEach(function (id) {
+          recipes[id].ingredients.slice(0, 2).forEach(function (ing) {
+            if (!seen[ing[0]]) {
+              seen[ing[0]] = true;
+              currentGroceryItems.push(ing);
+            }
+          });
+        });
+        document.getElementById('confirmedGroceryCount').textContent = currentGroceryItems.length + ' 项';
+        document.getElementById('confirmedGroceries').innerHTML = currentGroceryItems.map(function (ing) {
+          return '<div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs"><span class="text-ink font-medium">' + ing[0] + '</span><span class="font-mono text-ink/75">' + ing[1] + '</span></div>';
+        }).join('');
+      }
+
+      document.getElementById('dishList').addEventListener('click', function (e) {
+        const orderBtn = e.target.closest('[data-order]');
+        if (orderBtn) {
+          const on = orderBtn.getAttribute('data-order') === 'true';
+          orderBtn.setAttribute('data-order', on ? 'false' : 'true');
+          orderBtn.className = on
+            ? 'w-9 h-9 rounded-full bg-subtle text-ink border border-line inline-flex items-center justify-center shrink-0'
+            : 'w-9 h-9 rounded-full bg-ink text-card inline-flex items-center justify-center shrink-0';
+          orderBtn.innerHTML = on
+            ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>'
+            : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>';
+          updateOrderSummary();
+          return;
+        }
+        const recipeBtn = e.target.closest('[data-open-recipe]');
+        if (recipeBtn) openRecipe(recipeBtn.getAttribute('data-open-recipe'));
+      });
+      document.querySelectorAll('#view-menu [data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cat = btn.getAttribute('data-cat');
+          document.querySelectorAll('#view-menu [data-cat]').forEach(function (b) {
+            b.className = b === btn ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium shrink-0' : 'px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0';
+          });
+          document.querySelectorAll('#dishList [data-dish-id]').forEach(function (card) {
+            card.classList.toggle('hidden', cat !== 'all' && card.getAttribute('data-cat') !== cat);
+          });
+        });
+      });
+      document.getElementById('notifyBtn').addEventListener('click', function () {
+        renderConfirmedView();
+        showView('confirmed', 'menu');
+      });
+
+      // Confirmed -> Sync grocery to todos
+      let groceryOwner = 'both';
+      let groceryLabel = '双方';
+      document.querySelectorAll('[data-grocery-target]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const t = chip.getAttribute('data-grocery-target');
+          groceryOwner = t === 'together' ? 'both' : t;
+          groceryLabel = chip.textContent.trim();
+          document.querySelectorAll('[data-grocery-target]').forEach(function (c) {
+            c.className = c === chip ? 'px-2.5 py-1 rounded-full bg-ink text-card text-[11px] font-medium' : 'px-2.5 py-1 rounded-full bg-subtle text-ink/75 text-[11px] font-medium';
+          });
+          document.getElementById('syncGroceryTodoBtn').textContent = '加入待办并通知' + groceryLabel;
+        });
+      });
+      document.getElementById('syncGroceryTodoBtn').addEventListener('click', function () {
+        const badgeText = groceryOwner === 'wife' ? '莹' : (groceryOwner === 'husband' ? '渊' : '一起');
+        const badgeCls = groceryOwner === 'both' ? 'px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center' : 'w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center';
+        const groceryTitle = currentGroceryItems.length
+          ? '买' + currentGroceryItems.map(function (g) { return g[0]; }).slice(0, 3).join('、')
+          : '买今晚做菜食材';
+        const row = document.createElement('label');
+        row.setAttribute('data-owner', groceryOwner);
+        row.className = 'py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none';
+        row.innerHTML = '<span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate"></span></span><span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">17:30</span><span class="' + badgeCls + '">' + badgeText + '</span></span>';
+        row.querySelector('span.truncate').textContent = groceryTitle;
+        document.getElementById('todayList').prepend(row);
+        applyTodoFilter();
+        showView('todos');
+      });
+
+      // Todos
+      const laterSheet = document.getElementById('laterSheet');
+      const laterSection = document.getElementById('laterSection');
+      const laterList = document.getElementById('laterList');
+      const laterSummaryLabel = document.getElementById('laterSummaryLabel');
+      let currentTodoFilter = 'all';
+
+      function refreshLaterSummary() {
+        const rows = Array.from(laterList.querySelectorAll('label[data-owner]'));
+        const visible = rows.filter(function (r) {
+          return currentTodoFilter === 'all' || r.getAttribute('data-owner') === currentTodoFilter;
+        });
+        laterSection.classList.toggle('hidden', visible.length === 0);
+        if (visible.length > 0) {
+          const firstTitle = visible[0].querySelector('span.truncate').textContent.trim();
+          laterSummaryLabel.textContent = visible.length === 1 ? firstTitle : firstTitle + ' 等 ' + visible.length + ' 项';
+        }
+      }
+
+      function applyTodoFilter() {
+        document.querySelectorAll('#todoMain section').forEach(function (sec) {
+          if (sec === laterSection) return;
+          let visibleCount = 0;
+          sec.querySelectorAll('label[data-owner]').forEach(function (row) {
+            const show = currentTodoFilter === 'all' || row.getAttribute('data-owner') === currentTodoFilter;
+            row.classList.toggle('hidden', !show);
+            if (show) visibleCount += 1;
+          });
+          sec.classList.toggle('hidden', visibleCount === 0);
+        });
+        laterList.querySelectorAll('label[data-owner]').forEach(function (row) {
+          const show = currentTodoFilter === 'all' || row.getAttribute('data-owner') === currentTodoFilter;
+          row.classList.toggle('hidden', !show);
+        });
+        refreshLaterSummary();
+      }
+
+      document.getElementById('openLaterSheetBtn').addEventListener('click', function () { laterSheet.classList.remove('hidden'); });
+      document.getElementById('closeLaterSheet').addEventListener('click', function () { laterSheet.classList.add('hidden'); });
+      laterSheet.addEventListener('click', function (e) { if (e.target === laterSheet) laterSheet.classList.add('hidden'); });
+
+      function onTodoCheck(e) {
+        if (e.target.type === 'checkbox') {
+          const t = e.target.parentElement.querySelector('span.truncate');
+          t.classList.toggle('line-through', e.target.checked);
+          t.classList.toggle('text-muted', e.target.checked);
+        }
+      }
+      document.getElementById('todoMain').addEventListener('change', onTodoCheck);
+      laterList.addEventListener('change', onTodoCheck);
+
+      document.querySelectorAll('[data-owner-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentTodoFilter = btn.getAttribute('data-owner-filter');
+          document.querySelectorAll('[data-owner-filter]').forEach(function (b) {
+            const isBoth = b.getAttribute('data-owner-filter') === 'both';
+            const extra = isBoth ? ' inline-flex items-center gap-1' : '';
+            b.className = (b === btn ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium' : 'px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium') + extra;
+          });
+          applyTodoFilter();
+        });
+      });
+
+      let newOwner = 'both', newHorizon = 'today';
+      const todoModal = document.getElementById('todoModal');
+      document.getElementById('openTodoAddBtn').addEventListener('click', function () { todoModal.classList.remove('hidden'); });
+      document.getElementById('closeTodoModal').addEventListener('click', function () { todoModal.classList.add('hidden'); });
+      todoModal.addEventListener('click', function (e) { if (e.target === todoModal) todoModal.classList.add('hidden'); });
+      document.querySelectorAll('[data-new-owner]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          newOwner = b.getAttribute('data-new-owner');
+          document.querySelectorAll('[data-new-owner]').forEach(function (x) {
+            x.className = x === b ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium' : 'px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium';
+          });
+        });
+      });
+      document.querySelectorAll('[data-horizon]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          newHorizon = b.getAttribute('data-horizon');
+          document.querySelectorAll('[data-horizon]').forEach(function (x) {
+            x.className = x === b ? 'px-3 py-1 rounded-full bg-ink text-card text-xs font-medium' : 'px-3 py-1 rounded-full bg-subtle text-ink/75 text-xs font-medium';
+          });
+        });
+      });
+      document.getElementById('quickAddForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = document.getElementById('quickAddInput').value.trim();
+        if (!val) return;
+        const badgeText = newOwner === 'wife' ? '莹' : (newOwner === 'husband' ? '渊' : '一起');
+        const badgeCls = newOwner === 'both' ? 'px-1.5 h-5 rounded-full bg-subtle text-ink text-[10px] font-medium inline-flex items-center justify-center' : 'w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center';
+        const row = document.createElement('label');
+        row.setAttribute('data-owner', newOwner);
+        row.className = 'py-3.5 flex items-center justify-between gap-3 cursor-pointer select-none';
+        row.innerHTML = '<span class="flex items-center gap-3 min-w-0"><input type="checkbox" class="w-4 h-4 rounded-full border-line text-ink focus:ring-0"><span class="text-sm text-ink truncate"></span></span><span class="flex items-center gap-2 shrink-0"><span class="font-mono text-xs text-muted">' + (newHorizon === 'later' ? '长期' : document.getElementById('quickAddTime').value) + '</span><span class="' + badgeCls + '">' + badgeText + '</span></span>';
+        row.querySelector('span.truncate').textContent = val;
+        if (newHorizon === 'week') document.getElementById('weekList').prepend(row);
+        else if (newHorizon === 'later') laterList.prepend(row);
+        else document.getElementById('todayList').prepend(row);
+        applyTodoFilter();
+        document.getElementById('quickAddInput').value = '';
+        todoModal.classList.add('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

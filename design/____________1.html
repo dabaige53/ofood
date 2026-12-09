@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>点菜 · 夫妻私房菜单</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            card: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#F1F1EE',
+            sage: '#3D6B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 14px -2px rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-canvas flex flex-col relative pb-36">
+
+    <!-- Frosted Minimal WeChat Top Bar (Empty Top-Left) -->
+    <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md px-5 pt-3 pb-2 flex items-center justify-end">
+      <div class="inline-flex items-center rounded-full bg-card shadow-soft border border-line px-3 py-1.5 gap-2.5" aria-label="小程序胶囊">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75"></circle><circle cx="12" cy="12" r="2.25"></circle><circle cx="19" cy="12" r="1.75"></circle>
+        </svg>
+        <span class="w-px h-3.5 bg-line"></span>
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Category Filter Strip -->
+    <section class="px-5 pt-1 pb-3 flex items-center gap-2 overflow-x-auto">
+      <button type="button" data-cat="all" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium shrink-0">全部</button>
+      <button type="button" data-cat="meat" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0 hover:text-ink">荤菜</button>
+      <button type="button" data-cat="veg" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0 hover:text-ink">素菜</button>
+      <button type="button" data-cat="light" class="px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0 hover:text-ink">低脂</button>
+    </section>
+
+    <!-- Dish List (Tapping dish opens RecipeDetail; tapping +/✓ toggles order) -->
+    <main id="dishList" class="flex-1 px-5 flex flex-col gap-3">
+      <!-- Dish 1 -->
+      <article data-cat="meat" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5">
+        <a href="../recipe-detail/RecipeDetail.html" class="flex-1 flex items-center gap-3.5 min-w-0 group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="番茄牛腩煲" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+          <div class="flex-1 min-w-0">
+            <h2 class="text-sm font-medium text-ink truncate group-hover:underline">番茄牛腩煲</h2>
+            <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                380
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                35m
+              </span>
+              <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">渊</span>
+            </div>
+          </div>
+        </a>
+        <button type="button" data-order="true" data-kcal="380" class="w-9 h-9 rounded-full bg-ink text-card inline-flex items-center justify-center shrink-0 transition-colors" aria-label="已点番茄牛腩煲">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </article>
+
+      <!-- Dish 2 -->
+      <article data-cat="veg" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5">
+        <a href="../recipe-detail/RecipeDetail.html" class="flex-1 flex items-center gap-3.5 min-w-0 group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCXNi435rQ2Bk_1k47CfjPzDQPbVRog4LI-S11vBabOC3xZS8PojKRs9aS9zyicQptJZE7QSItlcPl9Zk8lhEfdNLdIiu-wX2Dk6dGeTdLR7_uz5Yb0Pq37Dbc8oUCEM_c48hxRfRsvD9gzf8862cMPp2uIdu4h_9K2xVFe8yu6-npr9wikjDoc-JNq7Xx5p-bEs9_YmVxuSFHR47BHDYSPquCbo1Qh5p3-ji9K4Nlhhb3cDQXorwzkp0vYsC63" alt="蒜蓉蒸西兰花" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="11f2d19533fec956===../../images/dish_garlic_broccoli.jpg">
+          <div class="flex-1 min-w-0">
+            <h2 class="text-sm font-medium text-ink truncate group-hover:underline">蒜蓉蒸西兰花</h2>
+            <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                110
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                10m
+              </span>
+              <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">渊</span>
+            </div>
+          </div>
+        </a>
+        <button type="button" data-order="true" data-kcal="110" class="w-9 h-9 rounded-full bg-ink text-card inline-flex items-center justify-center shrink-0 transition-colors" aria-label="已点蒜蓉蒸西兰花">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </article>
+
+      <!-- Dish 3 -->
+      <article data-cat="meat" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5">
+        <a href="../recipe-detail/RecipeDetail.html" class="flex-1 flex items-center gap-3.5 min-w-0 group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAskY4W06LAzCK0Drx6nH4L0NrLVQ_8UmE9LeoqmOBCr6XYqWNkrk8mHGUR0Xm52a1l3y9aNZ1zANbSDYsqVbaCuYBJeSIi1W3IRFiNJKw2cS1a_E46awclTNQ67V3ld7qh4Q_S6x3aetA8Bjsu--JaMBfVKL7rwtMzI3NySVz4Bi2GQbkVa_v3q28vC6LOHla2xUHpk8V18KU86miRFM4IcdQonFxHgeTBZs8fOSw2GGzTAfyicCZEPd1ba3k7-w" alt="照烧鸡腿饭" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="f0d67c48535fa5e6===../../images/dish_teriyaki_chicken.jpg">
+          <div class="flex-1 min-w-0">
+            <h2 class="text-sm font-medium text-ink truncate group-hover:underline">照烧鸡腿饭</h2>
+            <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                460
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                25m
+              </span>
+              <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">渊</span>
+            </div>
+          </div>
+        </a>
+        <button type="button" data-order="false" data-kcal="460" class="w-9 h-9 rounded-full bg-subtle text-ink border border-line inline-flex items-center justify-center shrink-0 hover:bg-ink hover:text-card transition-colors" aria-label="点照烧鸡腿饭">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+        </button>
+      </article>
+
+      <!-- Dish 4 -->
+      <article data-cat="light" class="bg-card rounded-2xl p-3 shadow-soft border border-line flex items-center gap-3.5">
+        <a href="../recipe-detail/RecipeDetail.html" class="flex-1 flex items-center gap-3.5 min-w-0 group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBFWbSLAJzyf26sfMuMd0573uGcRNS15djKOfSlsspCaZ5vTjg8zOM7A_6rRlskSMKDTrFhfrAI2kwR_Lzs8C7taqo9hEU7qNpVhUPE91R7FBTsGgU0tdDfp_p8SWUzmv-uU_mXgFRYPP4fekdtnJa27cMzkzl_YpYBF2TFl5h9VlZbBKg-k-IZAq4EAeRG5PLRL3GlsG50mZsbT3c3A3uxxcUm9B2LgFpKkmYUs3A4DcyWulxHxqdZfO4" alt="香煎鸡胸肉藜麦碗" class="w-16 h-16 rounded-xl object-cover shrink-0" data-stitch-original-src="95eb5ce420c099d7===../../images/meal_quinoa_bowl.jpg">
+          <div class="flex-1 min-w-0">
+            <h2 class="text-sm font-medium text-ink truncate group-hover:underline">鸡胸肉藜麦碗</h2>
+            <div class="flex items-center gap-3 mt-1.5 text-xs text-muted font-mono tabular-nums">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                340
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                15m
+              </span>
+              <span class="w-4 h-4 rounded-full bg-subtle text-ink text-[10px] font-sans font-medium inline-flex items-center justify-center">莹</span>
+            </div>
+          </div>
+        </a>
+        <button type="button" data-order="false" data-kcal="340" class="w-9 h-9 rounded-full bg-subtle text-ink border border-line inline-flex items-center justify-center shrink-0 hover:bg-ink hover:text-card transition-colors" aria-label="点鸡胸肉藜麦碗">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+        </button>
+      </article>
+    </main>
+
+    <!-- Thumb-Reachable Bottom Action Dock: Summary Pill -->
+    <div class="fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-40px)] max-w-sm z-20">
+      <div class="w-full bg-ink text-card rounded-full pl-5 pr-2 py-2 shadow-soft flex items-center justify-between">
+        <div class="flex items-center gap-2 text-xs font-mono tabular-nums">
+          <span id="selectedCount" class="font-semibold">2 道</span>
+          <span class="text-card/40">·</span>
+          <span id="selectedKcal" class="text-subtle">490 kcal</span>
+        </div>
+        <button id="notifyBtn" type="button" class="px-4 py-1.5 rounded-full bg-card text-ink text-xs font-medium transition-opacity">
+          <span id="notifyText">通知双方</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Frosted 3-Tab Bottom Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-card/90 backdrop-blur-md border-t border-line px-6 py-2.5 grid grid-cols-3" aria-label="主导航">
+      <a href="../concept-timeline/ConceptTimeline.html" class="flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span class="text-[11px]">饮食</span>
+      </a>
+      <a href="../order-menu/OrderMenu.html" class="flex flex-col items-center gap-1 text-ink">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+        </svg>
+        <span class="text-[11px] font-semibold">点菜</span>
+      </a>
+      <a href="../couple-todos/CoupleTodos.html" class="flex flex-col items-center gap-1 text-muted hover:text-ink transition-colors">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <span class="text-[11px]">待办</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      function updateSummary() {
+        let count = 0;
+        let kcal = 0;
+        document.querySelectorAll('[data-order="true"]').forEach(function (btn) {
+          count += 1;
+          kcal += parseInt(btn.getAttribute('data-kcal'), 10) || 0;
+        });
+        document.getElementById('selectedCount').textContent = count + ' 道';
+        document.getElementById('selectedKcal').textContent = kcal + ' kcal';
+        const notifyBtn = document.getElementById('notifyBtn');
+        const notifyText = document.getElementById('notifyText');
+        notifyBtn.disabled = count === 0;
+        notifyBtn.classList.toggle('opacity-50', count === 0);
+        notifyText.textContent = count === 0 ? '先选几道菜' : '通知双方';
+      }
+
+      document.getElementById('dishList').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-order]');
+        if (!btn) return;
+        const isOrdered = btn.getAttribute('data-order') === 'true';
+        if (isOrdered) {
+          btn.setAttribute('data-order', 'false');
+          btn.className = 'w-9 h-9 rounded-full bg-subtle text-ink border border-line inline-flex items-center justify-center shrink-0 hover:bg-ink hover:text-card transition-colors';
+          btn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+        } else {
+          btn.setAttribute('data-order', 'true');
+          btn.className = 'w-9 h-9 rounded-full bg-ink text-card inline-flex items-center justify-center shrink-0 transition-colors';
+          btn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        }
+        updateSummary();
+      });
+
+      document.querySelectorAll('button[data-cat]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cat = btn.getAttribute('data-cat');
+          document.querySelectorAll('button[data-cat]').forEach(function (b) {
+            b.className = b === btn
+              ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium shrink-0'
+              : 'px-3.5 py-1.5 rounded-full bg-card border border-line text-muted text-xs font-medium shrink-0 hover:text-ink';
+          });
+          document.querySelectorAll('#dishList article').forEach(function (card) {
+            card.classList.toggle('hidden', cat !== 'all' && card.getAttribute('data-cat') !== cat);
+          });
+        });
+      });
+
+      document.getElementById('notifyBtn').addEventListener('click', function () {
+        const el = document.getElementById('notifyText');
+        el.textContent = '已通知双方';
+        setTimeout(function () { el.textContent = '通知双方'; }, 1800);
+      });
+    })();
+  </script>
+
+
+</body></html>

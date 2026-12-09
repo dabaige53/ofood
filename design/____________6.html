@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>缺省页 · 极简空状态</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            card: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#F1F1EE',
+            sage: '#3D6B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 14px -2px rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-canvas flex flex-col relative pb-10">
+
+    <!-- Frosted Minimal WeChat Top Bar (Empty Top-Left) -->
+    <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md px-5 pt-3 pb-2 flex items-center justify-end">
+      <div class="inline-flex items-center rounded-full bg-card shadow-soft border border-line px-3 py-1.5 gap-2.5" aria-label="小程序胶囊">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="2.25"/><circle cx="19" cy="12" r="1.75"/>
+        </svg>
+        <span class="w-px h-3.5 bg-line"></span>
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+    </header>
+
+    <main class="flex-1 px-5 pt-2 flex flex-col gap-5">
+      <!-- Empty State 1: Meal Timeline -->
+      <section class="flex flex-col gap-2">
+        <span class="px-1 text-xs font-semibold text-ink">饮食 · 未记录</span>
+        <div class="bg-card rounded-2xl px-6 py-8 shadow-soft border border-line flex flex-col items-center text-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-subtle text-ink flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-ink">今天还没记一餐</p>
+            <p class="text-xs text-muted mt-1">拍张照或从相册选图就能记下热量</p>
+          </div>
+          <a href="../concept-timeline/ConceptTimeline.html" class="mt-1 px-4 py-2 rounded-full bg-ink text-card text-xs font-medium">去拍一餐</a>
+        </div>
+      </section>
+
+      <!-- Empty State 2: Order Menu -->
+      <section class="flex flex-col gap-2">
+        <span class="px-1 text-xs font-semibold text-ink">点菜 · 分类为空</span>
+        <div class="bg-card rounded-2xl px-6 py-8 shadow-soft border border-line flex flex-col items-center text-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-subtle text-ink flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-ink">这个分类暂时空着</p>
+            <p class="text-xs text-muted mt-1">切回全部看看莹莹和渊渊的拿手菜</p>
+          </div>
+          <a href="../order-menu/OrderMenu.html" class="mt-1 px-4 py-2 rounded-full bg-subtle text-ink text-xs font-medium">看全部菜品</a>
+        </div>
+      </section>
+
+      <!-- Empty State 3: Couple To-Dos All Done -->
+      <section class="flex flex-col gap-2">
+        <span class="px-1 text-xs font-semibold text-ink">待办 · 全部完成</span>
+        <div class="bg-card rounded-2xl px-6 py-8 shadow-soft border border-line flex flex-col items-center text-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-sage/15 text-sage flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-ink">今天的事都搞定了</p>
+            <p class="text-xs text-muted mt-1">晚饭后一起好好休息一下</p>
+          </div>
+          <a href="../couple-todos/CoupleTodos.html" class="mt-1 px-4 py-2 rounded-full bg-subtle text-ink text-xs font-medium">记一条新待办</a>
+        </div>
+      </section>
+    </main>
+
+  </div>
+</body>
+</html>

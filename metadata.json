@@ -1,0 +1,6 @@
+{
+  "name": "极简小食光",
+  "description": "夫妻极简饮食时间线、私房点菜与共享待办空间",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

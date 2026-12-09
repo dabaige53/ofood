@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>绑定 · 邀请另一半</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            card: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#F1F1EE',
+            sage: '#3D6B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 14px -2px rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-canvas flex flex-col relative pb-10">
+
+    <!-- Frosted Minimal WeChat Top Bar (Empty Top-Left) -->
+    <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md px-5 pt-3 pb-2 flex items-center justify-end">
+      <div class="inline-flex items-center rounded-full bg-card shadow-soft border border-line px-3 py-1.5 gap-2.5" aria-label="小程序胶囊">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="2.25"/><circle cx="19" cy="12" r="1.75"/>
+        </svg>
+        <span class="w-px h-3.5 bg-line"></span>
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+    </header>
+
+    <main class="flex-1 px-5 pt-6 flex flex-col justify-between gap-6">
+      <div class="flex flex-col gap-6">
+        <!-- Couple Connection Visual -->
+        <section class="bg-card rounded-2xl p-6 shadow-soft border border-line flex flex-col items-center text-center gap-5">
+          <div class="flex items-center justify-center gap-4">
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="w-14 h-14 rounded-full bg-ink text-card text-lg font-medium inline-flex items-center justify-center">莹</span>
+              <span class="text-xs font-medium text-ink">莹莹</span>
+            </div>
+            <div class="w-12 border-t border-dashed border-line"></div>
+            <div class="flex flex-col items-center gap-1.5">
+              <span id="partnerBadge" class="w-14 h-14 rounded-full bg-subtle border border-dashed border-line text-muted text-lg font-medium inline-flex items-center justify-center">?</span>
+              <span id="partnerLabel" class="text-xs text-muted">待加入</span>
+            </div>
+          </div>
+
+          <div>
+            <h1 class="text-base font-semibold text-ink">建一个两个人的小空间</h1>
+            <p class="text-xs text-muted mt-1 leading-relaxed text-pretty">饮食记录、今晚吃什么、家里待办，都在这里同步。</p>
+          </div>
+        </section>
+
+        <!-- Nickname & Invite Code -->
+        <section class="bg-card rounded-2xl p-4 shadow-soft border border-line flex flex-col gap-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <label for="myNameInput" class="text-xs text-muted shrink-0">你的称呼</label>
+            <input id="myNameInput" type="text" value="莹莹" class="w-40 text-right rounded-xl bg-subtle border border-line px-3 py-1.5 text-sm text-ink">
+          </div>
+          <div class="pt-3 border-t border-subtle flex items-center justify-between gap-3">
+            <label for="partnerNameInput" class="text-xs text-muted shrink-0">对方称呼</label>
+            <input id="partnerNameInput" type="text" value="渊渊" class="w-40 text-right rounded-xl bg-subtle border border-line px-3 py-1.5 text-sm text-ink">
+          </div>
+          <div class="pt-3 border-t border-subtle flex items-center justify-between gap-3">
+            <span class="text-xs text-muted">邀请码</span>
+            <button id="copyCodeBtn" type="button" class="inline-flex items-center gap-2 font-mono text-xs font-medium text-ink bg-subtle px-3 py-1.5 rounded-full hover:bg-line/50 transition-colors">
+              <span>YY-1206</span>
+              <span id="copyCodeHint" class="text-muted font-sans">复制</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col gap-2.5">
+        <button id="inviteBtn" type="button" class="w-full py-3.5 rounded-full bg-ink text-card text-sm font-medium shadow-soft hover:opacity-90 transition-opacity">
+          发给微信好友一起用
+        </button>
+        <a href="../concept-timeline/ConceptTimeline.html" class="w-full py-3 rounded-full bg-card border border-line text-xs font-medium text-muted text-center hover:text-ink transition-colors">
+          先自己逛逛
+        </a>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const partnerInput = document.getElementById('partnerNameInput');
+      const partnerBadge = document.getElementById('partnerBadge');
+      const partnerLabel = document.getElementById('partnerLabel');
+      const inviteBtn = document.getElementById('inviteBtn');
+
+      document.getElementById('copyCodeBtn').addEventListener('click', function () {
+        document.getElementById('copyCodeHint').textContent = '已复制';
+        setTimeout(function () {
+          document.getElementById('copyCodeHint').textContent = '复制';
+        }, 1500);
+      });
+
+      inviteBtn.addEventListener('click', function () {
+        const name = (partnerInput.value || '渊渊').trim();
+        partnerBadge.textContent = name.charAt(0);
+        partnerBadge.className = 'w-14 h-14 rounded-full bg-sage text-card text-lg font-medium inline-flex items-center justify-center';
+        partnerLabel.textContent = name + ' · 已绑定';
+        partnerLabel.className = 'text-xs font-medium text-sage';
+        inviteBtn.textContent = '已绑定，进入小空间';
+        inviteBtn.className = 'w-full py-3.5 rounded-full bg-sage text-card text-sm font-medium shadow-soft transition-colors';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>点菜 · 今晚菜单已发</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            card: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#F1F1EE',
+            sage: '#3D6B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 14px -2px rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-canvas flex flex-col relative pb-10">
+
+    <!-- Contextual Header: Back to OrderMenu + WeChat Capsule -->
+    <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md px-5 pt-3 pb-2 flex items-center justify-between">
+      <a href="../order-menu/OrderMenu.html" class="inline-flex items-center gap-1.5 rounded-full bg-card shadow-soft border border-line px-3 py-1.5 text-xs font-medium text-ink hover:opacity-75 transition-opacity">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path>
+        </svg>
+        <span>点菜</span>
+      </a>
+      <div class="inline-flex items-center rounded-full bg-card shadow-soft border border-line px-3 py-1.5 gap-2.5" aria-label="小程序胶囊">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75"></circle><circle cx="12" cy="12" r="2.25"></circle><circle cx="19" cy="12" r="1.75"></circle>
+        </svg>
+        <span class="w-px h-3.5 bg-line"></span>
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+        </svg>
+      </div>
+    </header>
+
+    <main class="flex-1 px-5 pt-2 flex flex-col gap-4">
+      <!-- Confirmation Status Card -->
+      <section class="bg-card rounded-2xl p-5 shadow-soft border border-line flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-sage text-card flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-semibold text-ink">已同步给莹莹和渊渊</h1>
+          <p class="text-xs text-muted mt-0.5 font-mono tabular-nums">今晚 2 道菜 · 共 490 kcal</p>
+        </div>
+      </section>
+
+      <!-- Ordered Dishes -->
+      <section class="flex flex-col gap-2">
+        <span class="px-1 text-xs font-semibold text-ink">今晚菜单</span>
+        <div class="bg-card rounded-2xl px-4 shadow-soft border border-line flex flex-col divide-y divide-subtle">
+          <a href="../recipe-detail/RecipeDetail.html" class="py-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="番茄牛腩煲" class="w-12 h-12 rounded-xl object-cover shrink-0" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-ink truncate">番茄牛腩煲</p>
+              <p class="text-xs text-muted font-mono tabular-nums mt-0.5">380 kcal · 35m</p>
+            </div>
+            <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center shrink-0">渊</span>
+          </a>
+          <a href="../recipe-detail/RecipeDetail.html" class="py-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCXNi435rQ2Bk_1k47CfjPzDQPbVRog4LI-S11vBabOC3xZS8PojKRs9aS9zyicQptJZE7QSItlcPl9Zk8lhEfdNLdIiu-wX2Dk6dGeTdLR7_uz5Yb0Pq37Dbc8oUCEM_c48hxRfRsvD9gzf8862cMPp2uIdu4h_9K2xVFe8yu6-npr9wikjDoc-JNq7Xx5p-bEs9_YmVxuSFHR47BHDYSPquCbo1Qh5p3-ji9K4Nlhhb3cDQXorwzkp0vYsC63" alt="蒜蓉蒸西兰花" class="w-12 h-12 rounded-xl object-cover shrink-0" data-stitch-original-src="11f2d19533fec956===../../images/dish_garlic_broccoli.jpg">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-ink truncate">蒜蓉蒸西兰花</p>
+              <p class="text-xs text-muted font-mono tabular-nums mt-0.5">110 kcal · 10m</p>
+            </div>
+            <span class="w-5 h-5 rounded-full bg-subtle text-ink text-[11px] font-medium inline-flex items-center justify-center shrink-0">渊</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Auto-Grouped Grocery List -->
+      <section class="bg-card rounded-2xl p-4 shadow-soft border border-line flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink">今晚买菜清单</span>
+          <span class="font-mono text-xs text-muted tabular-nums">4 项</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-ink font-medium">牛腩块</span>
+            <span class="font-mono text-ink/75 tabular-nums">500g</span>
+          </div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-ink font-medium">熟番茄</span>
+            <span class="font-mono text-ink/75 tabular-nums">3 个</span>
+          </div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-ink font-medium">西兰花</span>
+            <span class="font-mono text-ink/75 tabular-nums">1 颗</span>
+          </div>
+          <div class="rounded-xl bg-subtle px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-ink font-medium">大蒜</span>
+            <span class="font-mono text-ink/75 tabular-nums">1 头</span>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-subtle flex items-center justify-between gap-2">
+          <span class="text-xs text-muted">加入待办并提醒</span>
+          <div class="inline-flex items-center gap-1">
+            <button type="button" data-grocery-target="一起" class="px-2.5 py-1 rounded-full bg-ink text-card text-[11px] font-medium">双方</button>
+            <button type="button" data-grocery-target="莹莹" class="px-2.5 py-1 rounded-full bg-subtle text-ink/75 text-[11px] font-medium">莹莹</button>
+            <button type="button" data-grocery-target="渊渊" class="px-2.5 py-1 rounded-full bg-subtle text-ink/75 text-[11px] font-medium">渊渊</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <div class="mt-auto pt-2 flex flex-col gap-2.5">
+        <button id="addTodoBtn" type="button" class="w-full py-3.5 rounded-full bg-ink text-card text-sm font-medium shadow-soft hover:opacity-90 transition-opacity">
+          加入待办并通知双方
+        </button>
+        <a href="../couple-todos/CoupleTodos.html" class="w-full py-3 rounded-full bg-card border border-line text-xs font-medium text-muted text-center hover:text-ink transition-colors">
+          查看夫妻待办
+        </a>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      let targetLabel = '双方';
+      const btn = document.getElementById('addTodoBtn');
+      document.querySelectorAll('[data-grocery-target]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          targetLabel = chip.textContent.trim();
+          document.querySelectorAll('[data-grocery-target]').forEach(function (c) {
+            c.className = c === chip
+              ? 'px-2.5 py-1 rounded-full bg-ink text-card text-[11px] font-medium'
+              : 'px-2.5 py-1 rounded-full bg-subtle text-ink/75 text-[11px] font-medium';
+          });
+          btn.textContent = '加入待办并通知' + targetLabel;
+          btn.className = 'w-full py-3.5 rounded-full bg-ink text-card text-sm font-medium shadow-soft hover:opacity-90 transition-opacity';
+        });
+      });
+      btn.addEventListener('click', function () {
+        btn.textContent = '已加入待办并通知' + targetLabel;
+        btn.className = 'w-full py-3.5 rounded-full bg-sage text-card text-sm font-medium shadow-soft transition-colors';
+      });
+    })();
+  </script>
+
+
+</body></html>

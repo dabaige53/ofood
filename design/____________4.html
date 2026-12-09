@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>饮食 · 拍照识别结果</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F5',
+            card: '#FFFFFF',
+            ink: '#18181B',
+            muted: '#71717A',
+            line: '#E4E4E7',
+            subtle: '#F1F1EE',
+            sage: '#3D6B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 14px -2px rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-canvas text-ink font-sans antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-canvas flex flex-col relative pb-10">
+
+    <!-- Contextual Header: Back to Timeline + WeChat Capsule -->
+    <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md px-5 pt-3 pb-2 flex items-center justify-between">
+      <a href="../concept-timeline/ConceptTimeline.html" class="inline-flex items-center gap-1.5 rounded-full bg-card shadow-soft border border-line px-3 py-1.5 text-xs font-medium text-ink hover:opacity-75 transition-opacity">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path>
+        </svg>
+        <span>饮食</span>
+      </a>
+      <div class="inline-flex items-center rounded-full bg-card shadow-soft border border-line px-3 py-1.5 gap-2.5" aria-label="小程序胶囊">
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.75"></circle><circle cx="12" cy="12" r="2.25"></circle><circle cx="19" cy="12" r="1.75"></circle>
+        </svg>
+        <span class="w-px h-3.5 bg-line"></span>
+        <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+        </svg>
+      </div>
+    </header>
+
+    <main class="flex-1 px-5 pt-2 flex flex-col gap-4">
+      <!-- Captured Meal Photo & Recognized Dish -->
+      <section class="bg-card rounded-2xl p-3 shadow-soft border border-line flex flex-col gap-3.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2pLtnaO4ixOwMY54wmla2M0ZtldA6TJgoz9RMEJ4zzdfuuUJwKbUd4QPxUCM9dqgdqKrYmv84wOrz5TRZf9BQwavnyGQhNtkx00cw_VL_1v_ny0nzRzlh1cMErsa0kw61lwlFKEDwgzv1iKCUOKowqR0H48LRv8bNILigq--2mAjAqc137gUMUzuybx6QCG0IZSxdWcJM8Mp2FvKsNwPVfs-x9pqNh8N1UBo8dVcoNwfdaZlcaVR3VnI" alt="番茄牛腩配糙米" class="w-full h-48 rounded-xl object-cover" data-stitch-original-src="7b87119c1b1f7aa3===../../images/dish_tomato_beef.jpg">
+        <div class="px-1 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h1 class="text-base font-semibold text-ink truncate">番茄牛腩配糙米</h1>
+            <p class="text-xs text-muted mt-0.5 font-mono tabular-nums">18:45 · 晚餐</p>
+          </div>
+          <span class="inline-flex items-baseline gap-1 shrink-0">
+            <span id="recKcal" class="font-mono text-2xl font-semibold text-ink tabular-nums">410</span>
+            <span class="font-mono text-xs text-muted">kcal</span>
+          </span>
+        </div>
+
+        <!-- Macro Row -->
+        <div class="grid grid-cols-3 pt-2.5 border-t border-subtle text-xs px-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-muted">蛋白</span>
+            <span id="recProtein" class="font-mono font-medium text-ink tabular-nums">28g</span>
+          </div>
+          <div class="flex items-center justify-center gap-1.5">
+            <span class="text-muted">碳水</span>
+            <span id="recCarb" class="font-mono font-medium text-ink tabular-nums">42g</span>
+          </div>
+          <div class="flex items-center justify-end gap-1.5">
+            <span class="text-muted">脂肪</span>
+            <span id="recFat" class="font-mono font-medium text-ink tabular-nums">14g</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Adjustments: Portion & Owner -->
+      <section class="bg-card rounded-2xl p-4 shadow-soft border border-line flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs font-medium text-muted">份量</span>
+          <div class="inline-flex items-center gap-1 bg-subtle p-0.5 rounded-full">
+            <button type="button" data-portion="0.5" class="px-3 py-1 rounded-full text-xs font-mono text-muted hover:text-ink transition-colors">0.5 份</button>
+            <button type="button" data-portion="1" class="px-3 py-1 rounded-full text-xs font-mono bg-card text-ink shadow-soft font-medium transition-colors">1 份</button>
+            <button type="button" data-portion="1.5" class="px-3 py-1 rounded-full text-xs font-mono text-muted hover:text-ink transition-colors">1.5 份</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-subtle">
+          <span class="text-xs font-medium text-muted">记录人</span>
+          <div class="inline-flex items-center gap-1.5">
+            <button type="button" data-meal-owner="wife" class="px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium">莹莹</button>
+            <button type="button" data-meal-owner="husband" class="px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium">渊渊</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <div class="mt-auto pt-2 flex flex-col gap-2.5">
+        <a href="../concept-timeline/ConceptTimeline.html" class="w-full py-3.5 rounded-full bg-ink text-card text-sm font-medium text-center shadow-soft hover:opacity-90 transition-opacity">
+          记入时间线
+        </a>
+        <a href="../concept-timeline/ConceptTimeline.html" class="w-full py-3 rounded-full bg-card border border-line text-xs font-medium text-muted text-center hover:text-ink transition-colors">
+          重拍一张
+        </a>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const base = { kcal: 410, p: 28, c: 42, f: 14 };
+      document.querySelectorAll('[data-portion]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const factor = parseFloat(btn.getAttribute('data-portion')) || 1;
+          document.querySelectorAll('[data-portion]').forEach(function (b) {
+            b.className = b === btn
+              ? 'px-3 py-1 rounded-full text-xs font-mono bg-card text-ink shadow-soft font-medium transition-colors'
+              : 'px-3 py-1 rounded-full text-xs font-mono text-muted hover:text-ink transition-colors';
+          });
+          document.getElementById('recKcal').textContent = Math.round(base.kcal * factor);
+          document.getElementById('recProtein').textContent = Math.round(base.p * factor) + 'g';
+          document.getElementById('recCarb').textContent = Math.round(base.c * factor) + 'g';
+          document.getElementById('recFat').textContent = Math.round(base.f * factor) + 'g';
+        });
+      });
+
+      document.querySelectorAll('[data-meal-owner]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-meal-owner]').forEach(function (b) {
+            b.className = b === btn
+              ? 'px-3.5 py-1.5 rounded-full bg-ink text-card text-xs font-medium'
+              : 'px-3.5 py-1.5 rounded-full bg-subtle text-ink/75 text-xs font-medium';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
